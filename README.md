@@ -5,4 +5,4 @@
 - 線上版：https://tokyo-trip-film.t1ina2003.workers.dev/
 - 重新部署：`node deploy.mjs`
 - 照片只存在使用者自己的瀏覽器（IndexedDB），不上傳伺服器。
-- 本 repo 為 private（使用者指定）。
+
