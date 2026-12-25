@@ -34,16 +34,18 @@ body{margin:0;background:#060d16;color:var(--txt);font-family:"Noto Sans TC",sys
 #heroTitle .en{font-size:11px;letter-spacing:.26em;color:#cfe3ef;margin-top:4px;text-indent:.26em}
 #distCard{position:absolute;z-index:6;left:50%;transform:translateX(-50%);bottom:112px;width:min(88%,320px);display:grid;grid-template-columns:1fr auto;gap:3px 18px;background:rgba(8,18,30,.8);border:1px solid var(--line);border-radius:14px;padding:11px 16px;font-size:13px;backdrop-filter:blur(6px);transition:opacity .5s}
 #distCard b{color:var(--gold);font-size:13.5px;text-align:right}
-#photoCard{position:absolute;z-index:7;left:50%;top:47%;transform:translate(-50%,-54%);width:min(66%,300px);aspect-ratio:4/4.7;background:#fff;padding:8px;border-radius:6px;box-shadow:0 18px 50px rgba(0,0,0,.55);cursor:pointer;transition:opacity .45s,transform .45s}
+#photoCard{position:absolute;z-index:7;left:50%;top:45%;transform:translate(-50%,-54%);width:min(62%,290px);aspect-ratio:4/4.3;background:#fff;padding:8px;border-radius:6px;box-shadow:0 18px 50px rgba(0,0,0,.55);cursor:pointer;transition:opacity .45s,transform .45s}
 #photoCard.hide{opacity:0;pointer-events:none;transform:translate(-50%,-46%) scale(.94)}
 #photoCard .ph{width:100%;height:100%;border-radius:3px;overflow:hidden;position:relative;background:#16283c}
 #photoCard img{width:100%;height:100%;object-fit:cover;display:block}
 #photoCard.filled img{animation:kenburns 7s ease-in-out infinite alternate}
+#photoCard.empty{background:rgba(255,255,255,.30);box-shadow:0 10px 34px rgba(0,0,0,.35)}
+#photoCard.empty .ph{background:transparent}
 @keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.09) translateY(-1.5%)}}
-.hollow{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:2px dashed rgba(255,255,255,.55);border-radius:3px;color:#eaf4fb;text-align:center;padding:16px;background:linear-gradient(160deg,rgba(229,72,108,.16),rgba(10,22,38,.35))}
+.hollow{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:2px dashed rgba(255,255,255,.85);border-radius:3px;color:#fff;text-align:center;padding:16px;text-shadow:0 1px 8px rgba(0,0,0,.75);background:linear-gradient(160deg,rgba(10,22,38,.30),rgba(10,22,38,.42))}
 .hollow svg{width:44px;height:44px;opacity:.92}
 .hollow .t1{font-weight:900;font-size:17px;letter-spacing:.08em}
-.hollow .t2{font-size:12.5px;color:#c9dcea;line-height:1.6}
+.hollow .t2{font-size:12.5px;color:#eef6fc;line-height:1.6}
 #doneBadge{position:absolute;top:-12px;right:-12px;z-index:2;width:34px;height:34px;border-radius:50%;background:#22c55e;color:#fff;display:none;align-items:center;justify-content:center;font-size:19px;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,.4)}
 #photoCard.isdone #doneBadge{display:flex}
 #subtitle{position:absolute;z-index:8;left:50%;transform:translateX(-50%);bottom:22px;width:94%;text-align:center;pointer-events:none;transition:opacity .4s}
@@ -403,6 +405,8 @@ function selectScene(i,scroll){
   $("heroTitle").style.opacity=0;$("distCard").style.opacity=0;
   const card=$("photoCard");card.classList.remove("hide");
   card.classList.toggle("isdone",!!state.done[s.id]);
+  card.classList.toggle("empty",!photos[s.id]);
+  card.classList.toggle("filled",!!photos[s.id]);
   $("photoInner").innerHTML=photos[s.id]
     ?'<img src="'+photos[s.id]+'" alt="'+esc(s.title)+'">'
     :'<div class="hollow">'+camSVG+'<div class="t1">放入你的照片</div><div class="t2">'+esc(s.shot)+"<br>點這裡上傳</div></div>";
@@ -603,7 +607,7 @@ function drawSceneFrame(ctx,seg,t,now){
   const cw=392*pop,ch=460*pop,cx=FW/2,cy=FH*0.52;
   ctx.save();ctx.translate(cx,cy);ctx.rotate(-0.008);
   ctx.shadowColor="rgba(0,0,0,.55)";ctx.shadowBlur=34;ctx.shadowOffsetY=14;
-  ctx.fillStyle="#fff";rr(ctx,-cw/2,-ch/2,cw,ch,8);ctx.fill();
+  ctx.fillStyle=seg.img?"#fff":"rgba(255,255,255,.35)";rr(ctx,-cw/2,-ch/2,cw,ch,8);ctx.fill();
   ctx.shadowBlur=0;ctx.shadowOffsetY=0;
   const px=-cw/2+10,py=-ch/2+10,pw=cw-20,ph=ch-20;
   ctx.save();rr(ctx,px,py,pw,ph,4);ctx.clip();
@@ -613,7 +617,7 @@ function drawSceneFrame(ctx,seg,t,now){
     ctx.drawImage(seg.img,-dw/2,-dh/2-6*t,dw,dh);
   }else{
     const g=ctx.createLinearGradient(px,py,px+pw,py+ph);
-    g.addColorStop(0,"#1d3a52");g.addColorStop(1,"#0d2036");
+    g.addColorStop(0,"rgba(16,34,54,.42)");g.addColorStop(1,"rgba(10,24,40,.55)");
     ctx.fillStyle=g;ctx.fillRect(px,py,pw,ph);
     ctx.strokeStyle="rgba(255,255,255,.6)";ctx.lineWidth=2;ctx.setLineDash([9,7]);
     rr(ctx,px+12,py+12,pw-24,ph-24,6);ctx.stroke();ctx.setLineDash([]);
