@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>東京 9 天 8 夜｜我的旅程影片模板</title>
+<meta name="description" content="2027 年 2 月東京 9 天 8 夜：照著衛星地圖走、沿途把照片填進挖空的畫面，最後一鍵輸出成你的旅程影片。">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{--cyan:#e5486c;--gold:#ffd34d;--ink:#0b1420;--panel:#101c2b;--line:rgba(255,255,255,.14);--txt:#f2f7fb;--mut:#9fb4c6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:#060d16;color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;padding-bottom:92px}
+.wrap{max-width:560px;margin:0 auto}
+/* ---------- stage ---------- */
+#stageWrap{position:relative;height:min(66dvh,600px);min-height:450px;overflow:hidden;background:#0a1622}
+#stageWrap.cinema{position:fixed;inset:0;height:100dvh;z-index:60}
+#map{position:absolute;inset:0;z-index:0;background:#0a1622}
+.leaflet-container{font-family:inherit}
+#snow{position:absolute;inset:0;z-index:5;pointer-events:none}
+#chapters{position:absolute;top:0;left:0;right:0;z-index:8;display:flex;background:rgba(70,80,90,.85);backdrop-filter:blur(4px);font-size:11px;font-weight:700}
+#chapters span{text-align:center;padding:8px 1px;letter-spacing:.02em;color:#dfe7ee;white-space:nowrap;overflow:hidden;transition:background .4s}
+#chapters span.on{background:var(--cyan);color:#fff}
+#chapters span.done{color:#bfe9f4}
+#storyBar{position:absolute;top:30px;left:10px;right:10px;height:3px;background:rgba(255,255,255,.25);border-radius:2px;z-index:8;display:none}
+#storyFill{height:100%;width:0;background:#fff;border-radius:2px}
+#stageWrap.cinema #storyBar{display:block}
+#heroTitle{position:absolute;z-index:6;left:0;right:0;top:9%;padding:18px 0 26px;background:radial-gradient(ellipse 90% 100% at 50% 42%,rgba(4,12,22,.55),rgba(4,12,22,0) 72%);text-align:center;pointer-events:none;text-shadow:0 3px 18px rgba(0,0,0,.75);transition:opacity .5s}
+#heroTitle .big{font-family:"Noto Serif TC",serif;font-weight:900;font-size:68px;letter-spacing:.14em;line-height:1.05}
+#heroTitle .big b{color:#ffb7c9;font-weight:900}
+#heroTitle .sub{font-size:15px;letter-spacing:.38em;margin-top:5px;font-weight:700;text-indent:.38em}
+#heroTitle .en{font-size:11px;letter-spacing:.26em;color:#cfe3ef;margin-top:4px;text-indent:.26em}
+#distCard{position:absolute;z-index:6;left:50%;transform:translateX(-50%);bottom:112px;width:min(88%,320px);display:grid;grid-template-columns:1fr auto;gap:3px 18px;background:rgba(8,18,30,.8);border:1px solid var(--line);border-radius:14px;padding:11px 16px;font-size:13px;backdrop-filter:blur(6px);transition:opacity .5s}
+#distCard b{color:var(--gold);font-size:13.5px;text-align:right}
+#photoCard{position:absolute;z-index:7;left:50%;top:47%;transform:translate(-50%,-54%);width:min(66%,300px);aspect-ratio:4/4.7;background:#fff;padding:8px;border-radius:6px;box-shadow:0 18px 50px rgba(0,0,0,.55);cursor:pointer;transition:opacity .45s,transform .45s}
+#photoCard.hide{opacity:0;pointer-events:none;transform:translate(-50%,-46%) scale(.94)}
+#photoCard .ph{width:100%;height:100%;border-radius:3px;overflow:hidden;position:relative;background:#16283c}
+#photoCard img{width:100%;height:100%;object-fit:cover;display:block}
+#photoCard.filled img{animation:kenburns 7s ease-in-out infinite alternate}
+@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.09) translateY(-1.5%)}}
+.hollow{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:2px dashed rgba(255,255,255,.55);border-radius:3px;color:#eaf4fb;text-align:center;padding:16px;background:linear-gradient(160deg,rgba(229,72,108,.16),rgba(10,22,38,.35))}
+.hollow svg{width:44px;height:44px;opacity:.92}
+.hollow .t1{font-weight:900;font-size:17px;letter-spacing:.08em}
+.hollow .t2{font-size:12.5px;color:#c9dcea;line-height:1.6}
+#doneBadge{position:absolute;top:-12px;right:-12px;z-index:2;width:34px;height:34px;border-radius:50%;background:#22c55e;color:#fff;display:none;align-items:center;justify-content:center;font-size:19px;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#photoCard.isdone #doneBadge{display:flex}
+#subtitle{position:absolute;z-index:8;left:50%;transform:translateX(-50%);bottom:22px;width:94%;text-align:center;pointer-events:none;transition:opacity .4s}
+#subtitle .zh{display:inline-block;background:rgba(0,0,0,.66);padding:5px 14px;border-radius:8px;font-size:16.5px;line-height:1.5;font-weight:700;letter-spacing:.03em}
+#subtitle .en{display:block;margin-top:4px;font-size:11.5px;color:#e6f0f7;text-shadow:0 1px 6px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sceneTag{position:absolute;z-index:8;left:12px;top:42px;background:rgba(8,18,30,.75);border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:12px;font-weight:700}
+#sceneTag b{color:var(--cyan)}
+.navBtn{position:absolute;z-index:9;top:47%;transform:translateY(-50%);width:34px;height:54px;border:1px solid rgba(255,255,255,.25);border-radius:12px;background:rgba(8,18,30,.45);color:#fff;font-size:20px;cursor:pointer;backdrop-filter:blur(4px)}
+#prevBtn{left:8px}#nextBtn{right:8px}
+#exitCinema{position:absolute;z-index:10;top:44px;right:12px;display:none;border:none;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;padding:8px 16px;font-weight:700;cursor:pointer}
+#stageWrap.cinema #exitCinema{display:block}
+.tapZone{position:absolute;top:34px;bottom:110px;width:22%;z-index:6;display:none}
+#stageWrap.cinema .tapZone{display:block}
+#tapL{left:0}#tapR{right:0}
+.leaflet-control-attribution{font-size:9px!important;background:rgba(255,255,255,.55)!important}
+.leaflet-control-zoom a{width:30px!important;height:30px!important;line-height:30px!important;font-size:16px!important}
+.leaflet-bottom.leaflet-right{bottom:34px}
+.cityLabel{background:rgba(8,18,30,.82)!important;border:1px solid rgba(255,255,255,.5)!important;color:#fff!important;font-weight:700;font-size:12px;border-radius:6px;box-shadow:none}
+.cityLabel:before{display:none}
+/* ---------- info / progress ---------- */
+#info{background:var(--panel);border-bottom:1px solid var(--line);padding:14px 16px 16px}
+#infoTop{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#infoDay{background:var(--cyan);color:#fff;font-weight:900;border-radius:8px;padding:2px 10px;font-size:13px}
+#infoTime{color:var(--gold);font-weight:700;font-size:13px}
+#infoTitle{font-family:"Noto Serif TC",serif;font-size:21px;font-weight:900}
+#infoTip{color:#cfe0ee;font-size:14px;line-height:1.75;margin:8px 0 4px}
+#infoShot{color:var(--mut);font-size:12.5px}
+#capRow{display:flex;gap:8px;margin-top:12px}
+#capInput{flex:1;background:#0a1626;border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:10px 12px;font-size:14px;font-family:inherit}
+.btn{border:none;border-radius:12px;padding:11px 16px;font-weight:900;font-size:14px;cursor:pointer;font-family:inherit}
+.btn.primary{background:var(--cyan);color:#fff}
+.btn.gold{background:var(--gold);color:#3a2c00}
+.btn.ghost{background:#1a2c42;color:#dbe9f4;border:1px solid var(--line)}
+.btn:active{transform:scale(.97)}
+#infoBtns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+#infoBtns .btn{flex:1;white-space:nowrap;padding:11px 6px}
+#progressBox{padding:16px}
+#progressBox .row{display:flex;justify-content:space-between;align-items:baseline}
+#progressBox h2{margin:0;font-size:17px}
+#progText{color:var(--cyan);font-weight:900}
+#progTrack{height:10px;background:#1a2c42;border-radius:6px;margin-top:10px;overflow:hidden}
+#progFill{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),#ffb7c9);border-radius:6px;transition:width .5s}
+#progHint{color:var(--mut);font-size:12.5px;margin-top:8px;line-height:1.7}
+#filters{display:flex;gap:8px;padding:2px 16px 12px;overflow-x:auto;scrollbar-width:none}
+#filters::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:#13233a;color:#cfe0ee;border-radius:999px;padding:8px 15px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--cyan);color:#fff;border-color:var(--cyan)}
+.dayHead{padding:14px 16px 6px;font-family:"Noto Serif TC",serif;font-weight:900;font-size:18px}
+.dayHead small{color:var(--mut);font-family:"Noto Sans TC";font-weight:500;font-size:12.5px;margin-left:8px}
+.sceneRow{display:flex;gap:12px;align-items:center;margin:8px 12px;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:16px;cursor:pointer}
+.sceneRow.cur{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan)}
+.thumb{flex:none;width:58px;height:72px;border-radius:10px;overflow:hidden;position:relative;background:#16283c;border:2px dashed rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;color:#bcd6e8;font-size:20px}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb.has{border-style:solid;border-color:rgba(255,255,255,.25)}
+.sceneRow .mid{flex:1;min-width:0}
+.sceneRow .tt{font-weight:900;font-size:15px}
+.sceneRow .ss{color:var(--mut);font-size:12.5px;margin-top:2px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sceneRow .tm{color:var(--gold);font-size:12px;font-weight:700}
+.checkBtn{flex:none;width:42px;height:42px;border-radius:50%;border:2px solid var(--line);background:transparent;color:transparent;font-size:20px;font-weight:900;cursor:pointer}
+.checkBtn.on{background:#22c55e;border-color:#22c55e;color:#fff}
+footer{padding:22px 18px 8px;color:var(--mut);font-size:12px;line-height:1.8;text-align:center}
+#actionBar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(8,17,29,.92);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+#actionBar .inner{max-width:560px;margin:0 auto;display:flex;gap:8px}
+#actionBar .btn{flex:1;padding:14px 4px;font-size:15px;border-radius:14px}
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;z-index:80;background:rgba(3,8,15,.82);display:none;align-items:flex-end;justify-content:center}
+.modal.open{display:flex}
+.sheet{background:#0e1b2c;border:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-width:560px;max-height:92dvh;overflow:auto;padding:20px 18px calc(18px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 4px;font-size:19px}
+.sheet p{color:var(--mut);font-size:13px;line-height:1.7;margin:6px 0}
+.field{margin-top:14px}
+.field label{display:block;font-size:13px;font-weight:700;color:#cfe0ee;margin-bottom:7px}
+.field input[type=text]{width:100%;background:#0a1626;border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:11px 12px;font-size:15px;font-family:inherit}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;border:1px solid var(--line);background:#13233a;color:#cfe0ee;border-radius:12px;padding:11px 4px;font-weight:700;font-size:13.5px;cursor:pointer;font-family:inherit}
+.seg button.on{background:var(--cyan);color:#fff;border-color:var(--cyan)}
+#exportCanvas{width:min(46vw,240px);aspect-ratio:9/16;background:#000;border-radius:14px;display:block;margin:14px auto 6px}
+#exportProg{height:8px;background:#1a2c42;border-radius:5px;overflow:hidden;margin-top:12px;display:none}
+#exportProgFill{height:100%;width:0;background:var(--gold)}
+#resultVideo{width:min(46vw,240px);aspect-ratio:9/16;background:#000;border-radius:14px;display:none;margin:14px auto 6px}
+.sheetBtns{display:flex;gap:8px;margin-top:16px}
+.sheetBtns .btn{flex:1;padding:14px 4px}
+#toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%) translateY(20px);z-index:99;background:rgba(10,24,40,.95);border:1px solid var(--line);color:#fff;padding:11px 18px;border-radius:999px;font-size:13.5px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+@media(min-width:700px){#stageWrap{height:640px;border-radius:0 0 22px 22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="stageWrap">
+    <div id="map"></div>
+    <canvas id="snow"></canvas>
+    <div id="chapters"></div>
+    <div id="storyBar"><div id="storyFill"></div></div>
+    <button id="exitCinema">✕ 結束播放</button>
+    <div id="heroTitle">
+      <div class="big"><b>東</b>京</div>
+      <div class="sub">9天8夜路線指南</div>
+      <div class="en">TOKYO 9-DAY ROUTE</div>
+    </div>
+    <div id="distCard">
+      <span>成田機場 → 上野</span><b>Skyliner 41分</b>
+      <span>上野 → 淺草</span><b>地鐵 5分</b>
+      <span>上野 → 澀谷</span><b>JR 約30分</b>
+      <span>上野 → 鎌倉</span><b>約1小時</b>
+    </div>
+    <div id="photoCard" class="hide">
+      <div id="doneBadge">✓</div>
+      <div class="ph" id="photoInner"></div>
+    </div>
+    <div id="sceneTag"></div>
+    <div id="subtitle"><span class="zh" id="subZh"></span><span class="en" id="subEn"></span></div>
+    <button class="navBtn" id="prevBtn" aria-label="上一站">‹</button>
+    <button class="navBtn" id="nextBtn" aria-label="下一站">›</button>
+    <div class="tapZone" id="tapL"></div><div class="tapZone" id="tapR"></div>
+  </div>
+
+  <section id="info">
+    <div id="infoTop"><span id="infoDay">引言</span><span id="infoTime"></span><span id="infoTitle">東京 9 天 8 夜</span></div>
+    <p id="infoTip"></p>
+    <div id="infoShot"></div>
+    <div id="capRow" style="display:none">
+      <input id="capInput" type="text" maxlength="40" placeholder="這一站的字幕（會進影片）">
+      <button class="btn ghost" id="capSave">存字幕</button>
+    </div>
+    <div id="infoBtns">
+      <button class="btn primary" id="uploadBtn">📷 放入我的照片</button>
+      <button class="btn ghost" id="doneBtn">✓ 標記完成</button>
+      <button class="btn ghost" id="navBtn">🧭 導航去這裡</button>
+    </div>
+  </section>
+
+  <section id="progressBox">
+    <div class="row"><h2>旅程進度</h2><span id="progText"></span></div>
+    <div id="progTrack"><div id="progFill"></div></div>
+    <div id="progHint">照著地圖一站一站走，到了就把照片填進挖空的畫面。照片只存在你這支手機的瀏覽器裡，不會上傳。全部走完（或隨時）按下方「製作影片」，就能輸出跟參考影片同款運鏡的直式影片。</div>
+  </section>
+
+  <div id="filters"></div>
+  <main id="sceneList"></main>
+  <footer>2027/2/13–2/21 東京行程模板，照片位置全部挖空等你填。營業時間與預約規則出發前請再確認。<br>衛星圖 © Esri, Maxar, Earthstar Geographics｜地圖 © OpenStreetMap contributors</footer>
+</div>
+
+<div id="actionBar"><div class="inner">
+  <button class="btn ghost" id="playBtn">▶ 播放旅程</button>
+  <button class="btn gold" id="makeBtn">🎬 製作影片</button>
+  <button class="btn ghost" id="shareBtn">↗ 分享進度</button>
+</div></div>
+
+<div class="modal" id="exportModal">
+  <div class="sheet">
+    <h3>🎬 製作我的旅程影片</h3>
+    <p>衛星地圖運鏡＋照片卡＋字幕＋章節條，配上即時生成的東京夜鋼琴配樂，在你的手機上直接算出直式影片（540×960）。</p>
+    <div class="field"><label>影片標題</label><input type="text" id="filmTitle" maxlength="24"></div>
+    <div class="field"><label>片尾署名（可留空）</label><input type="text" id="filmName" maxlength="20" placeholder="例：佐軒與佳怡的東京之旅"></div>
+    <div class="field"><label>用哪些站點</label>
+      <div class="seg" id="scopeSeg">
+        <button data-v="filled" class="on">只用已放入照片的站</button>
+        <button data-v="all">全部站點（含空框）</button>
+      </div></div>
+    <div class="field"><label>每站停留</label>
+      <div class="seg" id="durSeg">
+        <button data-v="1.4">快速 1.4 秒</button>
+        <button data-v="2" class="on">標準 2 秒</button>
+        <button data-v="2.8">沉浸 2.8 秒</button>
+      </div></div>
+    <div class="field"><label>配樂</label>
+      <div class="seg" id="musicSeg">
+        <button data-v="1" class="on">東京夜鋼琴（原創生成）</button>
+        <button data-v="0">無配樂</button>
+      </div></div>
+    <canvas id="exportCanvas" width="540" height="960"></canvas>
+    <video id="resultVideo" controls playsinline></video>
+    <div id="exportProg"><div id="exportProgFill"></div></div>
+    <p id="exportMsg"></p>
+    <div class="sheetBtns">
+      <button class="btn ghost" id="exportClose">關閉</button>
+      <button class="btn gold" id="exportStart">開始製作</button>
+      <button class="btn primary" id="exportShare" style="display:none">分享／儲存影片</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+<input type="file" id="fileInput" accept="image/*" style="display:none">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+"use strict";
+/* ================= 資料：照參考影片拆的 39 個挖空站點 =================
+   [id, day, chapter, time, title, subtitle, en, lat, lng, zoom, tip, shotHint] */
+const CHAPTERS=["引言","上野·淺草","原宿·澀谷","築地·銀座","近郊一日遊","秋葉原·新宿","豐洲·台場","返程"];
+const CH_SHORT=["引言","上野淺草","原宿澀谷","築地銀座","近郊","秋葉原","豐洲台場","返程"];
+const DAYS={1:"第一天 2/13（六）｜落地東京，住進上野",2:"第二天 2/14（日）｜情人節：淺草與晴空塔",3:"第三天 2/15（一）｜上野慢逛：谷中・根津・湯島梅花",4:"第四天 2/16（二）｜原宿・表參道・澀谷",5:"第五天 2/17（三）｜築地・銀座・東京站",6:"第六天 2/18（四）｜近郊一日遊（二選一）",7:"第七天 2/19（五）｜秋葉原・下北澤・新宿",8:"第八天 2/20（六）｜豐洲・台場",9:"第九天 2/21（日）｜睡到自然醒，晚上飛回家"};
+const S=[
+["nrt-in",1,1,"12:35","成田機場落地","第一天落地成田機場","Landing at Narita Airport",35.7720,140.3920,12,"星宇 JX800 08:25 桃園出發、12:35 抵達成田。入境後先買 Skyliner 車票，順便領預約好的票券。","拍機場大廳或飛機窗外"],
+["skyliner",1,1,"下午","Skyliner 進上野","搭 Skyliner 直達上野","Skyliner straight to Ueno",35.7135,139.7785,14,"成田到京成上野約 41 分鐘，全程對號座。車上先把飯店位置和晚餐查好。","拍列車窗外風景"],
+["koko",1,1,"下午","KOKO Hotel 上野站前","入住上野的 KOKO Hotel","Check in at KOKO Hotel Ueno",35.7115,139.7775,16,"這趟的基地。放下行李先休息一下，晚上就在附近吃喝，不用跑遠。","拍飯店房間或窗外"],
+["shimura",1,1,"傍晚前","志村商店巧克力福袋","先衝志村商店的千元巧克力福袋","Shimura Shoten chocolate lucky bag",35.7095,139.7740,17,"阿美橫町名物 ¥1,000 巧克力福袋，17:30 就收、只收現金，老闆聽到台灣人常會加碼。第一天先來才不會撲空。","拍福袋戰利品"],
+["ameyoko",1,1,"傍晚","阿美橫町","傍晚逛阿美橫町","Ameyoko market in the evening",35.7090,139.7745,16,"上野站旁的露天市場街，藥妝、零食、海鮮丼全擠在一起，先摸清地形，後面幾天還會回來。","拍熱鬧的市場街"],
+["kamo",1,1,"晚餐","拉麵 鴨to葱","晚餐吃鴨to葱拉麵","Duck and scallion ramen for dinner",35.7105,139.7748,17,"阿美橫町高架下的人氣拉麵，鴨肉湯頭清爽，記得先在門口機器買食券再排隊。","拍拉麵特寫"],
+["ueno-night",1,1,"晚上","上野公園夜散步","晚上去上野公園散步","An evening walk in Ueno Park",35.7148,139.7730,15,"吃飽在上野公園慢慢走回飯店，2 月晚上很冷，圍巾手套戴好。","拍公園夜景"],
+["egg-baby",2,2,"早午餐","EGG BABY CAFE","情人節從半熟蛋三明治開始","Valentine brunch at Egg Baby Cafe",35.7055,139.7735,16,"御徒町高架下的超人氣咖啡，半熟蛋三明治＋硬布丁是招牌，假日要排隊，早點去。","拍蛋三明治＋布丁"],
+["sensoji",2,2,"上午","淺草寺雷門","上午去淺草寺","Senso-ji Temple in the morning",35.7148,139.7967,16,"上野搭地鐵銀座線 5 分鐘到淺草。雷門大燈籠下先拍一張，再進本堂參拜抽籤。","在雷門燈籠下合照"],
+["nakamise",2,2,"中午","仲見世商店街","仲見世邊走邊吃","Snacking along Nakamise street",35.7115,139.7965,16,"人形燒、炸饅頭、抹茶冰淇淋一路吃過去，伴手禮小物也很多。","拍商店街人潮"],
+["sumida",2,2,"下午","隅田川・吾妻橋","隅田川邊看晴空塔","Tokyo Skytree across the Sumida River",35.7105,139.7985,15,"吾妻橋上是晴空塔＋朝日啤酒金色火焰的經典同框機位。","拍晴空塔同框照"],
+["skytree",2,2,"傍晚","東京晴空塔","傍晚登上晴空塔","Up Tokyo Skytree at dusk",35.7101,139.8107,15,"展望台票建議先上網預約傍晚時段，一次看白天、夕陽、夜景三種東京。","拍展望台夜景"],
+["ninomiya",2,2,"晚餐","すし処 二ノ宮","晚餐吃龍珠卷壽司","Dragon ball sushi rolls for dinner",35.7135,139.7790,16,"回上野站旁吃爆紅的龍珠卷，おまかせ 15 貫 ¥4,840 左右，情人節晚餐先訂位比較保險。","拍壽司全盤"],
+["tokyo-tower",2,2,"晚上","東京鐵塔夜景","情人節的東京鐵塔","Tokyo Tower on Valentine night",35.6586,139.7454,15,"吃飽還有力氣就衝東京鐵塔，2 月點燈的鐵塔是整趟最浪漫的一幕；累了就回飯店，這站可跳過。","拍鐵塔夜景人像"],
+["yanaka",3,3,"上午","谷中銀座","上午逛谷中銀座老街","Yanaka Ginza old shopping street",35.7275,139.7655,16,"週一很多博物館休館，這天走下町路線。谷中銀座是貓咪小店和惣菜店的老商店街，夕陽階梯很出片。","拍夕陽階梯與商店街"],
+["nezu",3,3,"中午","根津神社","根津神社的千本鳥居","Thousand torii gates at Nezu Shrine",35.7203,139.7608,16,"江戶時代的神社，迷你千本鳥居隧道不用去京都就拍得到，人也少很多。","在鳥居隧道拍人像"],
+["yushima",3,3,"下午","湯島天滿宮梅花","湯島天滿宮看梅花","Plum blossoms at Yushima Tenjin",35.7078,139.7688,16,"2 月中正是梅花祭期間，滿園梅花配紅色神社，是這趟最早的春天。","拍梅花＋神社"],
+["minatoya",3,3,"午餐","みなとや海鮮丼","午餐吃平價海鮮丼和章魚燒","Seafood bowl and takoyaki",35.7098,139.7742,17,"阿美橫町的平價海鮮丼＋大顆章魚燒，站著吃也甘願。","拍海鮮丼特寫"],
+["niki",3,3,"下午","二木の菓子","二木菓子爆買伴手禮","Snack shopping at Niki no Kashi",35.7108,139.7745,17,"零食伴手禮一次買齊，有免稅櫃台，記得帶護照。先買好寄放飯店，後面輕鬆玩。","拍零食戰利品"],
+["ueno-park",3,3,"傍晚","上野公園・不忍池","傍晚在不忍池邊散步","Sunset by Shinobazu Pond",35.7110,139.7715,15,"弁天堂和池邊步道，傍晚光線最柔，慢慢走回飯店吃晚餐。","拍不忍池夕景"],
+["meiji",4,4,"上午","明治神宮","上午走進明治神宮森林","Into the forest of Meiji Jingu",35.6764,139.6993,15,"原宿站旁的城市森林，大鳥居和參道杉樹林讓人忘記在東京市中心。","拍大鳥居"],
+["takeshita",4,4,"中午","竹下通","竹下通吃可麗餅","Crepes on Takeshita Street",35.6715,139.7035,17,"原宿最熱鬧的一條街，可麗餅、彩虹棉花糖、扭蛋店，一路逛到表參道。","拍竹下通街景"],
+["omotesando",4,4,"下午","表參道","表參道逛街喝咖啡","Omotesando shopping and coffee",35.6655,139.7125,16,"精品旗艦店建築一間比一間誇張，巷子裡藏很多好咖啡和雜貨店。","拍表參道林蔭大道"],
+["shibuya-cross",4,4,"傍晚","澀谷十字路口","澀谷十字路口人潮","The Shibuya scramble crossing",35.6595,139.7005,16,"全世界最忙的十字路口，跟忠犬八公像合照後上展望台等夕陽。","拍十字路口人潮"],
+["shibuya-sky",4,4,"夕陽","SHIBUYA SKY","在澀谷上空看夕陽","Sunset from Shibuya Sky",35.6585,139.7023,16,"露天展望台票非常搶手，出發前一個月就要上網搶夕陽時段。","拍展望台夕陽人像"],
+["tsukiji",5,5,"早餐","築地場外市場","早餐在築地場外市場解決","Breakfast at Tsukiji outer market",35.6654,139.7707,16,"玉子燒、海鮮丼、烤扇貝邊走邊吃，熱門店先抽號碼牌。早點去避開人潮。","拍海鮮丼或玉子燒"],
+["ginza",5,5,"中午","銀座","中午逛銀座","Ginza at midday",35.6717,139.7650,16,"和光鐘樓十字路口是地標，百貨和旗艦店慢慢逛，找間喫茶店休息。","拍和光鐘樓"],
+["tokyo-station",5,5,"下午","東京站丸之內","東京站紅磚站舍","Tokyo Station Marunouchi building",35.6812,139.7671,16,"百年紅磚站舍配高樓群，站前廣場是經典機位，站內伴手禮也超好買。","拍站舍全景"],
+["imperial",5,5,"傍晚","皇居外苑二重橋","皇居外苑看二重橋","Nijubashi Bridge at the Imperial Palace",35.6852,139.7528,15,"從東京站散步過去，護城河＋二重橋＋松樹，傍晚光線最美。","拍二重橋倒影"],
+["kamakura-st",6,6,"上午・A案","鎌倉小町通","A案：鎌倉小町通邊走邊吃","Option A: Komachi street, Kamakura",35.3190,139.5505,15,"上野搭 JR 上野東京線直達鎌倉約 1 小時。小町通吃吻仔魚丼、抹茶冰淇淋。","拍小町通商店街"],
+["daibutsu",6,6,"中午・A案","鎌倉大佛","鎌倉大佛","The Great Buddha of Kamakura",35.3167,139.5357,15,"高德院露天大佛，搭江之電到長谷站步行前往，順路逛長谷寺。","跟大佛合照"],
+["enoden",6,6,"傍晚・A案","江之電・鎌倉高校前","江之電平交道看海","Enoden crossing by the sea",35.3065,139.5008,15,"灌籃高手平交道，電車＋海＋夕陽，拍完沿海散步到七里濱看富士山剪影。","拍平交道與電車"],
+["chureito",6,6,"上午・B案","新倉山淺間公園","B案：五重塔配富士山","Option B: pagoda with Mt. Fuji",35.5010,138.8010,13,"要早出發搭巴士或 JR 到下吉田，爬上觀景台就是五重塔＋富士山的明信片畫面，天氣決定一切。","拍五重塔＋富士山"],
+["kawaguchiko",6,6,"下午・B案","河口湖","河口湖邊看富士山","Mt. Fuji over Lake Kawaguchi",35.5170,138.7510,12,"湖畔散步、搭纜車上天上山，2 月的富士山雪頂最完整。回程巴士先訂好。","拍湖＋富士山同框"],
+["akihabara",7,7,"上午","秋葉原電器街","上午逛秋葉原","Akihabara in the morning",35.6984,139.7731,16,"上野搭山手線 2 站就到。電器、公仔、扭蛋、遊戲店，一不小心就逛掉半天。","拍電器街招牌"],
+["kanda",7,7,"中午","神田明神","神田明神參拜","Kanda Myojin shrine",35.7020,139.7678,16,"秋葉原旁的江戶總鎮守，動漫聯名御守很有名，順路吃神田的蕎麥麵老店。","拍朱紅色社殿"],
+["shimokitazawa",7,7,"下午","下北澤古著街","下北澤挖古著","Vintage hunting in Shimokitazawa",35.6615,139.6680,16,"古著店和唱片行密度全東京最高，慢慢挖寶，累了找間小咖啡店。","拍古著店街景"],
+["shinjuku",7,7,"晚上","新宿夜景","新宿看夜景","Shinjuku lights at night",35.6896,139.6917,15,"都廳展望台免費看東京夜景，或在歌舞伎町哥吉拉頭下拍照，晚餐吃一蘭或燒肉。","拍新宿霓虹夜景"],
+["teamlab",8,8,"上午","teamLab Planets","上午進 teamLab 的水裡","Walking through water at teamLab",35.6490,139.7898,15,"豐洲的沉浸式美術館要赤腳涉水，票一定要先上網預約，穿方便捲褲管的衣服。","拍光影展間"],
+["toyosu",8,8,"中午","豐洲市場・千客萬來","豐洲市場吃海鮮","Seafood at Toyosu Market",35.6455,139.7850,15,"市場旁的千客萬來有溫泉和美食街，海鮮丼和壽司在這解決午餐。","拍海鮮丼"],
+["odaiba",8,8,"傍晚","台場海濱","台場看彩虹大橋","Rainbow Bridge from Odaiba",35.6280,139.7760,14,"自由女神像＋彩虹大橋＋東京鐵塔同框，傍晚到夜景一次收齊。","拍彩虹大橋夜景"],
+["gundam",8,8,"晚上","獨角獸鋼彈","獨角獸鋼彈變身秀","Unicorn Gundam transformation",35.6250,139.7755,16,"DiverCity 門口的等身鋼彈，整點有燈光變身秀，鋼彈迷必朝聖。","跟鋼彈合照"],
+["sleep-in",9,9,"上午","睡到自然醒","最後一天睡到自然醒","Sleep in on the last day",35.7120,139.7780,16,"退房後行李寄飯店或車站置物櫃，晚上 20:10 的飛機，白天還能慢慢玩。","拍起床窗景"],
+["shinobazu",9,9,"中午","不忍池最後散步","不忍池邊最後散步","One last walk by the pond",35.7115,139.7720,15,"把沒吃到的上野美食補一輪，池邊曬太陽發呆，替這趟收尾。","拍池邊合照"],
+["last-shopping",9,9,"下午","阿美橫町最後採買","最後採買伴手禮","Last souvenir run in Ameyoko",35.7092,139.7746,16,"藥妝零食最後補齊，注意行李重量，液體記得放托運。","拍戰利品全家福"],
+["skyliner-out",9,9,"傍晚","Skyliner 去成田","搭 Skyliner 去機場","Skyliner back to Narita",35.7135,139.7785,14,"建議 17:30 前搭上車，成田免稅店還能逛一輪。車票先買好指定席。","拍列車窗外夕陽"],
+["nrt-out",9,9,"20:10","成田機場・回家","這趟東京之旅就到這了","This Tokyo trip ends here",35.7720,140.3920,12,"星宇 JX805 20:10 起飛、23:20 抵達桃園。機場先吃碗拉麵再登機。","拍登機門或機翼夜景"]
+];
+const ROUTE=[[35.772,140.392],[35.713,139.778],[35.715,139.797],[35.711,139.811],[35.713,139.778],[35.728,139.766],[35.713,139.778],[35.676,139.699],[35.659,139.701],[35.665,139.771],[35.672,139.765],[35.681,139.767],[35.713,139.778],[35.698,139.773],[35.662,139.668],[35.690,139.692],[35.649,139.790],[35.628,139.776],[35.713,139.778],[35.772,140.392]];
+const CITIES=[["上野",35.713,139.778,30,-8],["淺草",35.715,139.797,34,4],["秋葉原",35.698,139.773,38,8],["銀座",35.672,139.765,30,10],["原宿",35.671,139.703,-36,-6],["澀谷",35.659,139.701,-34,8],["新宿",35.690,139.692,-36,-4],["台場",35.628,139.776,34,6]];
+const scenes=S.map(a=>({id:a[0],day:a[1],ch:a[2],time:a[3],title:a[4],sub:a[5],en:a[6],lat:a[7],lng:a[8],zoom:a[9],tip:a[10],shot:a[11]}));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* ---------- state ---------- */
+let state={done:{},caps:{},title:"東京 9 天 8 夜",name:""};
+try{Object.assign(state,JSON.parse(localStorage.getItem("tokyo-trip-film")||"{}"))}catch(e){}
+const saveState=()=>{try{localStorage.setItem("tokyo-trip-film",JSON.stringify(state))}catch(e){}};
+/* share-hash import: #p=<base36 bitmask> merges completed stops */
+(function(){const m=location.hash.match(/p=([0-9a-z]+)/i);if(!m)return;
+  try{let n=0n;for(const c of m[1])n=n*36n+BigInt(parseInt(c,36));
+  scenes.forEach((s,i)=>{if(n>>BigInt(i)&1n)state.done[s.id]=1});saveState();}catch(e){}})();
+const photos={}; /* id -> dataURL, from IndexedDB */
+const idb={db:null,
+  open(){return new Promise((res,rej)=>{const r=indexedDB.open("tokyo-trip-film",1);
+    r.onupgradeneeded=()=>r.result.createObjectStore("photos");
+    r.onsuccess=()=>{idb.db=r.result;res()};r.onerror=()=>rej(r.error)})},
+  getAll(){return new Promise(res=>{const out={};if(!idb.db)return res(out);
+    const cur=idb.db.transaction("photos").objectStore("photos").openCursor();
+    cur.onsuccess=()=>{const c=cur.result;if(c){out[c.key]=c.value;c.continue()}else res(out)};
+    cur.onerror=()=>res(out)})},
+  put(k,v){if(idb.db)idb.db.transaction("photos","readwrite").objectStore("photos").put(v,k)},
+  del(k){if(idb.db)idb.db.transaction("photos","readwrite").objectStore("photos").delete(k)}};
+const capOf=s=>state.caps[s.id]||s.sub;
+const doneCount=()=>scenes.filter(s=>state.done[s.id]).length;
+const photoCount=()=>scenes.filter(s=>photos[s.id]).length;
+let toastT;function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2600)}
+/* ---------- map ---------- */
+const map=L.map("map",{zoomControl:false,attributionControl:true,scrollWheelZoom:false});
+L.control.zoom({position:"bottomright"}).addTo(map);
+L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+  {maxZoom:17,attribution:"Esri, Maxar, Earthstar Geographics"}).addTo(map);
+map.setView([35.685,139.755],11);
+const routeLine=L.polyline(ROUTE,{color:"#fff",weight:3,dashArray:"2 9",lineCap:"round",opacity:.95}).addTo(map);
+const cityLayer=L.layerGroup().addTo(map);
+CITIES.forEach(([n,la,ln,dx,dy])=>L.marker([la,ln],{interactive:false,icon:L.divIcon({className:"",html:'<div class="cityLabel" style="padding:2px 8px;white-space:nowrap;transform:translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px))">'+n+"</div>",iconSize:[0,0]})}).addTo(cityLayer));
+const pinIcon=L.divIcon({className:"",html:'<div style="font-size:34px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))">📍</div>',iconSize:[34,34],iconAnchor:[17,32]});
+let curPin=null;
+const stopLayer=L.layerGroup();
+scenes.forEach((s,i)=>{
+  const m=L.circleMarker([s.lat,s.lng],{radius:5,color:"#fff",weight:2,fillColor:"#e5486c",fillOpacity:.95}).addTo(stopLayer);
+  m.on("click",()=>selectScene(i,true))});
+function syncMapLayers(){
+  const z=map.getZoom();
+  if(z>=10){if(!map.hasLayer(stopLayer))stopLayer.addTo(map)}else if(map.hasLayer(stopLayer))map.removeLayer(stopLayer);
+  if(z<=10){if(!map.hasLayer(cityLayer))cityLayer.addTo(map)}else if(map.hasLayer(cityLayer))map.removeLayer(cityLayer);
+}
+map.on("zoomend",syncMapLayers);syncMapLayers();
+/* ---------- chapters / filters / list ---------- */
+$("chapters").innerHTML=CH_SHORT.map(c=>'<span style="flex:'+(c.length>3?1.55:1)+'">'+c+"</span>").join("");
+let filter="all";
+const FILTERS=[["all","全部"],["todo","未完成"],["done","已完成"],...Object.keys(DAYS).map(d=>[+d,"Day "+d])];
+$("filters").innerHTML=FILTERS.map(([v,t])=>'<button class="chip'+(v==="all"?" on":"")+'" data-f="'+v+'">'+t+"</button>").join("");
+$("filters").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;
+  filter=isNaN(+b.dataset.f)?b.dataset.f:+b.dataset.f;
+  document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c===b));renderList()});
+const camSVG='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>';
+function renderList(){
+  let html="",lastDay=0;
+  scenes.forEach((s,i)=>{
+    if(filter==="todo"&&state.done[s.id])return;
+    if(filter==="done"&&!state.done[s.id])return;
+    if(typeof filter==="number"&&s.day!==filter)return;
+    if(s.day!==lastDay){lastDay=s.day;const dn=scenes.filter(x=>x.day===s.day&&state.done[x.id]).length,
+      dt=scenes.filter(x=>x.day===s.day).length;
+      html+='<div class="dayHead">'+DAYS[s.day]+"<small>"+dn+" / "+dt+" 站完成</small></div>"}
+    html+='<div class="sceneRow'+(i===cur?" cur":"")+'" data-i="'+i+'">'
+      +'<div class="thumb'+(photos[s.id]?" has":"")+'">'+(photos[s.id]?'<img src="'+photos[s.id]+'" alt="">':"📷")+"</div>"
+      +'<div class="mid"><div class="tt">'+esc(s.title)+' <span class="tm">'+s.time+"</span></div>"
+      +'<div class="ss">'+esc(capOf(s))+"｜"+esc(s.shot)+"</div></div>"
+      +'<button class="checkBtn'+(state.done[s.id]?" on":"")+'" data-check="'+i+'" aria-label="標記完成">✓</button></div>'});
+  $("sceneList").innerHTML=html||'<p style="text-align:center;color:var(--mut);padding:26px">這個分類還沒有站點</p>';
+}
+$("sceneList").addEventListener("click",e=>{
+  const chk=e.target.closest("[data-check]");
+  if(chk){e.stopPropagation();toggleDone(+chk.dataset.check);return}
+  const row=e.target.closest(".sceneRow");if(row)selectScene(+row.dataset.i,true)});
+function renderProgress(){
+  const d=doneCount(),p=photoCount();
+  $("progText").textContent=d+" / "+scenes.length+" 站・"+p+" 張照片";
+  $("progFill").style.width=(d/scenes.length*100)+"%";
+}
+/* ---------- current scene / intro ---------- */
+let cur=-1; /* -1 = intro */
+function setChapters(active){
+  [...$("chapters").children].forEach((el,i)=>{
+    el.classList.toggle("on",i===active);
+    const chScenes=scenes.filter(s=>s.ch===i);
+    el.classList.toggle("done",chScenes.length>0&&chScenes.every(s=>state.done[s.id]))});
+}
+function showIntro(fly=true){
+  cur=-1;stopPlayTimer();
+  $("heroTitle").style.opacity=1;$("distCard").style.opacity=1;
+  $("photoCard").classList.add("hide");
+  $("subZh").textContent="2月13日出發，住上野，慢慢玩東京";
+  $("subEn").textContent="Tokyo from Ueno, Feb 13 to 21";
+  $("sceneTag").innerHTML="<b>引言</b>・全程 "+scenes.length+" 站";
+  $("infoDay").textContent="引言";$("infoTime").textContent="9 天 8 夜・2/13–2/21";
+  $("infoTitle").textContent="東京 9 天 8 夜路線指南";
+  $("infoTip").textContent="住上野 KOKO Hotel 當基地：淺草晴空塔 → 上野下町 → 原宿澀谷 → 築地銀座 → 鎌倉或富士山二選一 → 秋葉原新宿 → 豐洲台場。每一站的照片都挖空了，走到哪、拍到哪、填到哪，最後一鍵變成你的旅程影片。按「下一站」或點下方任一站開始。";
+  $("infoShot").textContent="成田→上野 Skyliner 41分｜上野→淺草 地鐵5分｜上野→澀谷 JR約30分｜上野→鎌倉 約1小時";
+  $("capRow").style.display="none";
+  $("uploadBtn").textContent="▶ 從第一站開始";$("doneBtn").style.display="none";$("navBtn").style.display="none";
+  setChapters(0);
+  if(curPin){map.removeLayer(curPin);curPin=null}
+  if(fly)map.flyTo([35.685,139.755],11,{duration:1.6});
+  renderList();
+}
+function selectScene(i,scroll){
+  cur=i;const s=scenes[i];
+  $("heroTitle").style.opacity=0;$("distCard").style.opacity=0;
+  const card=$("photoCard");card.classList.remove("hide");
+  card.classList.toggle("isdone",!!state.done[s.id]);
+  $("photoInner").innerHTML=photos[s.id]
+    ?'<img src="'+photos[s.id]+'" alt="'+esc(s.title)+'">'
+    :'<div class="hollow">'+camSVG+'<div class="t1">放入你的照片</div><div class="t2">'+esc(s.shot)+"<br>點這裡上傳</div></div>";
+  $("subZh").textContent=capOf(s);$("subEn").textContent=s.en;
+  $("sceneTag").innerHTML="<b>Day "+s.day+"</b>・第 "+(i+1)+" / "+scenes.length+" 站";
+  $("infoDay").textContent="Day "+s.day;$("infoTime").textContent=s.time;
+  $("infoTitle").textContent=s.title;$("infoTip").textContent=s.tip;
+  $("infoShot").textContent="📷 這站拍什麼："+s.shot;
+  $("capRow").style.display="flex";$("capInput").value=capOf(s);
+  $("uploadBtn").textContent=photos[s.id]?"📷 換一張照片":"📷 放入我的照片";
+  $("doneBtn").style.display="";$("navBtn").style.display="";
+  $("doneBtn").textContent=state.done[s.id]?"↩ 取消完成":"✓ 標記完成";
+  setChapters(s.ch);
+  if(curPin)map.removeLayer(curPin);
+  curPin=L.marker([s.lat,s.lng],{icon:pinIcon}).addTo(map);
+  map.flyTo([s.lat,s.lng],s.zoom,{duration:1.5});
+  renderList();
+  if(scroll)$("stageWrap").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function toggleDone(i){
+  const s=scenes[i];
+  if(state.done[s.id])delete state.done[s.id];else state.done[s.id]=1;
+  saveState();renderProgress();
+  if(i===cur)selectScene(i,false);else renderList();
+  if(doneCount()===scenes.length)toast("🎉 全部走完了！按下方「製作影片」輸出你的旅程影片");
+}
+$("prevBtn").onclick=()=>{if(cur<=0)showIntro();else selectScene(cur-1,false)};
+$("nextBtn").onclick=()=>{if(cur<0)selectScene(0,false);else if(cur<scenes.length-1)selectScene(cur+1,false);else toast("已經是最後一站了 🎬")};
+$("doneBtn").onclick=()=>{if(cur>=0)toggleDone(cur)};
+$("navBtn").onclick=()=>{if(cur<0)return;const s=scenes[cur];
+  window.open("https://www.google.com/maps/dir/?api=1&destination="+s.lat+","+s.lng+"&travelmode=transit","_blank")};
+$("capInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("capSave").click()});
+$("capSave").onclick=()=>{if(cur<0)return;const v=$("capInput").value.trim();
+  if(v)state.caps[scenes[cur].id]=v;else delete state.caps[scenes[cur].id];
+  saveState();$("subZh").textContent=capOf(scenes[cur]);renderList();toast("字幕已存，會進影片")};
+/* ---------- photo upload ---------- */
+let uploadTarget=-1;
+function askPhoto(i){uploadTarget=i;$("fileInput").click()}
+$("photoCard").onclick=()=>{if($("stageWrap").classList.contains("cinema"))return;if(cur>=0)askPhoto(cur)};
+$("uploadBtn").onclick=()=>{if(cur<0)selectScene(0,true);else askPhoto(cur)};
+$("fileInput").addEventListener("change",async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f||uploadTarget<0)return;
+  try{
+    const bmp=await createImageBitmap(f);
+    const scale=Math.min(1,1080/Math.max(bmp.width,bmp.height));
+    const c=document.createElement("canvas");
+    c.width=Math.round(bmp.width*scale);c.height=Math.round(bmp.height*scale);
+    c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+    const url=c.toDataURL("image/jpeg",.85);
+    const s=scenes[uploadTarget];
+    photos[s.id]=url;idb.put(s.id,url);
+    state.done[s.id]=1;saveState();renderProgress();
+    selectScene(uploadTarget,false);
+    toast("✓ 「"+s.title+"」照片已填入（"+photoCount()+" / "+scenes.length+"）");
+  }catch(err){toast("這張照片讀不進來，換一張試試")}
+});
+/* ---------- snow ---------- */
+(function(){const cv=$("snow"),ctx=cv.getContext("2d");let W,H,flakes=[];
+  function size(){W=cv.width=cv.offsetWidth;H=cv.height=cv.offsetHeight}
+  size();addEventListener("resize",size);
+  for(let i=0;i<70;i++)flakes.push({x:Math.random(),y:Math.random(),r:.8+Math.random()*2.4,v:.0006+Math.random()*.0016,ph:Math.random()*6.28});
+  (function loop(t){requestAnimationFrame(loop);if(document.hidden)return;
+    ctx.clearRect(0,0,W,H);ctx.fillStyle="rgba(255,183,201,.9)";
+    for(const f of flakes){f.y+=f.v;if(f.y>1.02){f.y=-.02;f.x=Math.random()}
+      const x=(f.x+Math.sin(t/1600+f.ph)*.008)*W;
+      ctx.beginPath();ctx.arc(x,f.y*H,f.r,0,6.29);ctx.fill()}})(0)})();
+/* ---------- play (cinema) mode ---------- */
+let playTimer=null,playStart=0;const PLAY_MS=2800;
+function stopPlayTimer(){if(playTimer){clearTimeout(playTimer);playTimer=null}}
+function playStep(){
+  stopPlayTimer();playStart=performance.now();
+  const fill=$("storyFill");
+  (function tick(){if(!playTimer)return;
+    fill.style.width=Math.min(100,(performance.now()-playStart)/PLAY_MS*100)+"%";
+    if(performance.now()-playStart<PLAY_MS)requestAnimationFrame(tick)})();
+  playTimer=setTimeout(()=>{
+    if(cur<scenes.length-1){selectScene(cur+1,false);playStep()}
+    else{exitCinema();toast("播放完畢 🎬 喜歡的話就按「製作影片」輸出成檔案")}
+  },PLAY_MS);
+}
+function enterCinema(){
+  $("stageWrap").classList.add("cinema");
+  setTimeout(()=>map.invalidateSize(),60);
+  if(cur<0)selectScene(0,false);
+  playStep();
+}
+function exitCinema(){
+  stopPlayTimer();$("stageWrap").classList.remove("cinema");
+  setTimeout(()=>map.invalidateSize(),60);
+}
+$("playBtn").onclick=enterCinema;
+$("exitCinema").onclick=exitCinema;
+$("tapR").onclick=()=>{if(cur<scenes.length-1){selectScene(cur+1,false);playStep()}};
+$("tapL").onclick=()=>{if(cur>0){selectScene(cur-1,false);playStep()}};
+/* ---------- share ---------- */
+$("shareBtn").onclick=async()=>{
+  let bits=0n;scenes.forEach((s,i)=>{if(state.done[s.id])bits|=1n<<BigInt(i)});
+  let code="";let n=bits;if(n===0n)code="0";
+  while(n>0n){code=(n%36n).toString(36)+code;n/=36n}
+  const url=location.origin+location.pathname+"#p="+code;
+  const text="我的東京 9 天 8 夜進度："+doneCount()+" / "+scenes.length+" 站完成 🌸 照著地圖走、沿途填照片、最後變成旅程影片：";
+  try{if(navigator.share)await navigator.share({title:"東京 9 天 8 夜",text,url});
+    else{await navigator.clipboard.writeText(text+" "+url);toast("進度連結已複製，貼給旅伴吧")}}
+  catch(e){}
+};
+/* ================= 影片輸出（Canvas + MediaRecorder） ================= */
+const segVal={};
+document.querySelectorAll(".seg").forEach(seg=>{
+  segVal[seg.id]=seg.querySelector(".on").dataset.v;
+  seg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+    seg.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
+    segVal[seg.id]=b.dataset.v})});
+$("filmTitle").value=state.title||"東京 9 天 8 夜";
+$("filmName").value=state.name||"";
+$("makeBtn").onclick=()=>{$("exportModal").classList.add("open");
+  $("exportMsg").textContent="已放入 "+photoCount()+" 張照片、完成 "+doneCount()+" / "+scenes.length+" 站。"
+    +(photoCount()===0?"還沒有照片：可以先去填幾站，或選「全部站點」看空框版效果。":"")};
+let exporting=false,cancelExport=false,resultBlob=null,resultExt="webm";
+$("exportClose").onclick=()=>{if(exporting){cancelExport=true}
+  $("exportModal").classList.remove("open")};
+const FW=540,FH=960;
+const tileCache=new Map();
+function loadTile(z,x,y){
+  const k=z+"/"+x+"/"+y;
+  if(!tileCache.has(k))tileCache.set(k,new Promise(res=>{
+    const img=new Image();img.crossOrigin="anonymous";
+    img.onload=()=>res(img);img.onerror=()=>res(null);
+    img.src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/"+z+"/"+y+"/"+x;
+  }));
+  return tileCache.get(k);
+}
+function worldPx(lat,lng,z){
+  const s=256*Math.pow(2,z),sin=Math.sin(lat*Math.PI/180);
+  return{x:(lng+180)/360*s,y:(.5-Math.log((1+sin)/(1-sin))/(4*Math.PI))*s};
+}
+async function renderBg(lat,lng,zoom){
+  const z=Math.min(15,Math.max(6,zoom));
+  const c=worldPx(lat,lng,z),cv=document.createElement("canvas");
+  cv.width=FW;cv.height=FH;const ctx=cv.getContext("2d");
+  ctx.fillStyle="#0a2a3a";ctx.fillRect(0,0,FW,FH);
+  const x0=Math.floor((c.x-FW/2)/256),x1=Math.floor((c.x+FW/2)/256);
+  const y0=Math.floor((c.y-FH/2)/256),y1=Math.floor((c.y+FH/2)/256);
+  const jobs=[];
+  for(let tx=x0;tx<=x1;tx++)for(let ty=y0;ty<=y1;ty++)
+    jobs.push(loadTile(z,tx,ty).then(img=>{
+      if(img)ctx.drawImage(img,tx*256-(c.x-FW/2),ty*256-(c.y-FH/2))}));
+  await Promise.all(jobs);
+  const g=ctx.createLinearGradient(0,0,0,FH);
+  g.addColorStop(0,"rgba(4,12,22,.38)");g.addColorStop(.35,"rgba(4,12,22,0)");
+  g.addColorStop(.78,"rgba(4,12,22,0)");g.addColorStop(1,"rgba(4,12,22,.55)");
+  ctx.fillStyle=g;ctx.fillRect(0,0,FW,FH);
+  return cv;
+}
+function loadImg(src){return new Promise(res=>{if(!src)return res(null);
+  const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src})}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function drawChapters(ctx,active){
+  ctx.font="700 14px 'Noto Sans TC',sans-serif";
+  const weights=CH_SHORT.map(c=>c.length>3?1.55:1);
+  const unit=FW/weights.reduce((a,b)=>a+b,0);let x=0;
+  CH_SHORT.forEach((c,i)=>{const w=weights[i]*unit;
+    ctx.fillStyle=i===active?"#e5486c":"rgba(70,80,90,.88)";
+    ctx.fillRect(x,0,w,32);
+    ctx.fillStyle="#fff";ctx.textAlign="center";
+    ctx.fillText(c,x+w/2,21,w-4);x+=w});
+}
+function drawSnow(ctx,t){
+  ctx.fillStyle="rgba(255,183,201,.9)";
+  for(let i=0;i<60;i++){
+    const sx=(i*137.5)%FW,sy=((i*89.3)+t*(26+(i%5)*9))%FH;
+    ctx.beginPath();ctx.arc(sx+Math.sin(t/900+i)*6,sy,1+(i%3)*.9,0,6.29);ctx.fill()}
+}
+function drawSubtitle(ctx,zh,en){
+  ctx.textAlign="center";
+  let fs=25;ctx.font="700 "+fs+"px 'Noto Sans TC',sans-serif";
+  while(ctx.measureText(zh).width>FW-56&&fs>15){fs-=1;ctx.font="700 "+fs+"px 'Noto Sans TC',sans-serif"}
+  const w=ctx.measureText(zh).width+36;
+  ctx.fillStyle="rgba(0,0,0,.62)";rr(ctx,(FW-w)/2,FH-128,w,44,8);ctx.fill();
+  ctx.fillStyle="#fff";ctx.fillText(zh,FW/2,FH-98);
+  if(en){ctx.font="400 14px 'Noto Sans TC',sans-serif";
+    ctx.shadowColor="#000";ctx.shadowBlur=6;ctx.fillStyle="#e6f0f7";
+    ctx.fillText(en,FW/2,FH-62,FW-40);ctx.shadowBlur=0}
+}
+function easeOutBack(x){const c=1.70158;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)}
+function drawSceneFrame(ctx,seg,t,now){
+  const s=seg.scene;
+  const scale=1.02+0.10*t;
+  ctx.drawImage(seg.bg,FW/2-FW*scale/2,FH/2-FH*scale/2,FW*scale,FH*scale);
+  /* route hint: dashed line sweeping in from top */
+  ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=3;ctx.setLineDash([2,10]);ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(FW/2,40);
+  ctx.quadraticCurveTo(FW/2-70,150,FW/2,238);ctx.stroke();ctx.setLineDash([]);
+  ctx.font="26px sans-serif";ctx.textAlign="center";ctx.fillText("📍",FW/2,252);
+  /* photo card */
+  const pop=easeOutBack(Math.min(1,t/0.18));
+  const cw=392*pop,ch=460*pop,cx=FW/2,cy=FH*0.52;
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(-0.008);
+  ctx.shadowColor="rgba(0,0,0,.55)";ctx.shadowBlur=34;ctx.shadowOffsetY=14;
+  ctx.fillStyle="#fff";rr(ctx,-cw/2,-ch/2,cw,ch,8);ctx.fill();
+  ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+  const px=-cw/2+10,py=-ch/2+10,pw=cw-20,ph=ch-20;
+  ctx.save();rr(ctx,px,py,pw,ph,4);ctx.clip();
+  if(seg.img){
+    const kb=1+0.07*t,ir=seg.img.width/seg.img.height,cr=pw/ph;
+    let dw,dh;if(ir>cr){dh=ph*kb;dw=dh*ir}else{dw=pw*kb;dh=dw/ir}
+    ctx.drawImage(seg.img,-dw/2,-dh/2-6*t,dw,dh);
+  }else{
+    const g=ctx.createLinearGradient(px,py,px+pw,py+ph);
+    g.addColorStop(0,"#1d3a52");g.addColorStop(1,"#0d2036");
+    ctx.fillStyle=g;ctx.fillRect(px,py,pw,ph);
+    ctx.strokeStyle="rgba(255,255,255,.6)";ctx.lineWidth=2;ctx.setLineDash([9,7]);
+    rr(ctx,px+12,py+12,pw-24,ph-24,6);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle="#fff";ctx.font="54px sans-serif";ctx.fillText("📷",0,-52);
+    ctx.font="900 25px 'Noto Sans TC',sans-serif";ctx.fillText("放入你的照片",0,2);
+    ctx.font="400 17px 'Noto Sans TC',sans-serif";ctx.fillStyle="#c9dcea";
+    wrapText(ctx,s.shot,0,40,pw-70,25);
+  }
+  ctx.restore();
+  if(state.done[s.id]){
+    ctx.fillStyle="#22c55e";ctx.beginPath();ctx.arc(cw/2-4,-ch/2+4,21,0,6.29);ctx.fill();
+    ctx.fillStyle="#fff";ctx.font="900 24px sans-serif";ctx.fillText("✓",cw/2-4,-ch/2+13)}
+  ctx.restore();
+  /* day tag */
+  ctx.textAlign="left";ctx.font="700 16px 'Noto Sans TC',sans-serif";
+  const tag="Day "+s.day+"・"+s.title+"・"+s.time;
+  const tw=ctx.measureText(tag).width+26;
+  ctx.fillStyle="rgba(8,18,30,.78)";rr(ctx,14,44,tw,34,10);ctx.fill();
+  ctx.fillStyle="#fff";ctx.fillText(tag,27,67);
+  drawChapters(ctx,s.ch);
+  drawSubtitle(ctx,capOf(s),s.en);
+  drawSnow(ctx,now);
+}
+function wrapText(ctx,text,x,y,maxW,lh){
+  let line="",yy=y;
+  for(const ch of text){
+    if(ctx.measureText(line+ch).width>maxW){ctx.fillText(line,x,yy);line=ch;yy+=lh}
+    else line+=ch}
+  if(line)ctx.fillText(line,x,yy);
+}
+function drawIntroFrame(ctx,seg,t,now,title){
+  const scale=1.14-0.12*t;
+  ctx.drawImage(seg.bg,FW/2-FW*scale/2,FH/2-FH*scale/2,FW*scale,FH*scale);
+  const z=11,c=worldPx(35.685,139.755,z);
+  const proj=(la,ln)=>{const p=worldPx(la,ln,z);
+    return[FW/2+(p.x-c.x)*scale,FH/2+(p.y-c.y)*scale]};
+  ctx.strokeStyle="rgba(255,255,255,.95)";ctx.lineWidth=3.4;
+  ctx.setLineDash([2,10]);ctx.lineCap="round";ctx.beginPath();
+  const pts=ROUTE.map(([la,ln])=>proj(la,ln));
+  const upto=Math.max(2,Math.floor(pts.length*Math.min(1,t*1.4)));
+  pts.slice(0,upto).forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+  ctx.stroke();ctx.setLineDash([]);
+  ctx.textAlign="center";
+  CITIES.forEach(([n,la,ln,dx,dy])=>{const[px,py]=proj(la,ln);const x=px+dx,y=py+dy;
+    ctx.fillStyle="rgba(8,18,30,.85)";const w=ctx.measureText(n).width+22;
+    ctx.font="700 16px 'Noto Sans TC',sans-serif";
+    rr(ctx,x-w/2-6,y-16,w+12,28,7);ctx.fill();
+    ctx.fillStyle="#fff";ctx.fillText(n,x,y+5)});
+  ctx.shadowColor="rgba(0,0,0,.8)";ctx.shadowBlur=20;
+  ctx.fillStyle="#ffb7c9";ctx.font="900 104px 'Noto Serif TC',serif";
+  ctx.fillText("東京",FW/2,196);
+  ctx.fillStyle="#fff";ctx.font="700 30px 'Noto Sans TC',sans-serif";
+  ctx.fillText(title==="東京 9 天 8 夜"?"9天8夜路線指南":title,FW/2,252,FW-60);
+  ctx.font="400 16px sans-serif";ctx.fillStyle="#cfe3ef";
+  ctx.fillText("T O K Y O   9 - D A Y   R O U T E",FW/2,284);
+  ctx.shadowBlur=0;
+  ctx.font="400 19px 'Noto Sans TC',sans-serif";ctx.fillStyle="#fff";
+  ctx.fillStyle="rgba(8,18,30,.72)";rr(ctx,52,FH-252,FW-104,118,14);ctx.fill();
+  ctx.fillStyle="#fff";ctx.textAlign="left";
+  const lines=[["成田機場 → 上野","Skyliner 41分"],["上野 → 淺草","地鐵 5分"],
+    ["上野 → 澀谷","JR 約30分"],["上野 → 鎌倉","約1小時"]];
+  lines.forEach(([a,b],i)=>{
+    ctx.font="400 18px 'Noto Sans TC',sans-serif";ctx.fillText(a,84,FH-214+i*28);
+    ctx.font="900 18px 'Noto Sans TC',sans-serif";ctx.fillStyle="#ffd34d";
+    ctx.textAlign="right";ctx.fillText(b,FW-84,FH-214+i*28);
+    ctx.textAlign="left";ctx.fillStyle="#fff"});
+  drawChapters(ctx,0);
+  drawSubtitle(ctx,"2月13日出發，住上野，慢慢玩東京","Tokyo from Ueno, Feb 13 to 21");
+  drawSnow(ctx,now);
+}
+function drawOutroFrame(ctx,seg,t,now,title,name){
+  const scale=1.02+0.08*t;
+  ctx.drawImage(seg.bg,FW/2-FW*scale/2,FH/2-FH*scale/2,FW*scale,FH*scale);
+  ctx.fillStyle="rgba(4,12,22,.45)";ctx.fillRect(0,0,FW,FH);
+  ctx.textAlign="center";ctx.shadowColor="rgba(0,0,0,.85)";ctx.shadowBlur=22;
+  ctx.fillStyle="#fff";ctx.font="900 54px 'Noto Serif TC',serif";
+  wrapText(ctx,title,FW/2,FH*0.40,FW-80,68);
+  ctx.font="700 26px 'Noto Sans TC',sans-serif";ctx.fillStyle="#ffb7c9";
+  ctx.fillText("這趟東京之旅就到這了",FW/2,FH*0.40+96);
+  if(name){ctx.font="400 21px 'Noto Sans TC',sans-serif";ctx.fillStyle="#fff";
+    ctx.fillText(name,FW/2,FH*0.40+150,FW-70)}
+  ctx.shadowBlur=0;
+  drawChapters(ctx,CH_SHORT.length-1);
+  drawSnow(ctx,now);
+}
+$("exportStart").onclick=async()=>{
+  if(exporting)return;
+  const scope=segVal.scopeSeg,per=parseFloat(segVal.durSeg),music=segVal.musicSeg==="1";
+  const title=$("filmTitle").value.trim()||"東京 9 天 8 夜";
+  const name=$("filmName").value.trim();
+  state.title=title;state.name=name;saveState();
+  const chosen=scenes.filter(s=>scope==="all"||photos[s.id]);
+  if(!chosen.length){toast("還沒有任何照片，先去填幾站再來製作");return}
+  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){
+    toast("這個瀏覽器不支援在手機上輸出影片，換 Safari／Chrome 最新版試試");return}
+  exporting=true;cancelExport=false;resultBlob=null;
+  $("exportStart").disabled=true;$("exportShare").style.display="none";
+  $("resultVideo").style.display="none";$("exportCanvas").style.display="block";
+  $("exportProg").style.display="block";
+  const ctx=$("exportCanvas").getContext("2d");
+  const segs=[{kind:"intro",dur:3.2,lat:35.685,lng:139.755,zoom:11},
+    ...chosen.map(s=>({kind:"scene",dur:per,scene:s,lat:s.lat,lng:s.lng,zoom:s.zoom})),
+    {kind:"outro",dur:3,lat:35.685,lng:139.755,zoom:11}];
+  const total=segs.reduce((a,s)=>a+s.dur,0);
+  $("exportMsg").textContent="準備地圖畫面中…共 "+chosen.length+" 站，影片約 "+Math.round(total)+" 秒。製作時請保持這個畫面開啟。";
+  async function prep(seg){
+    if(seg.ready)return;seg.ready=true;
+    [seg.bg,seg.img]=await Promise.all([
+      renderBg(seg.lat,seg.lng,seg.zoom),
+      seg.scene?loadImg(photos[seg.scene.id]):Promise.resolve(null)]);
+  }
+  await prep(segs[0]);await prep(segs[1]);
+  const stream=$("exportCanvas").captureStream(30);
+  let stopMusic=null;
+  let audioCtx=null;
+  if(music){try{
+    audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.resume)await audioCtx.resume();
+    const dest=audioCtx.createMediaStreamDestination();
+    dest.stream.getAudioTracks().forEach(tr=>stream.addTrack(tr));
+    stopMusic=startMusicWith(audioCtx,dest);
+  }catch(e){stopMusic=null}}
+  const mime=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4",
+    "video/webm;codecs=vp9,opus","video/webm"].find(m=>{
+      try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}});
+  if(!mime){$("exportMsg").textContent="這個瀏覽器不支援錄影輸出，換 Safari／Chrome 最新版試試。";
+    exporting=false;$("exportStart").disabled=false;if(stopMusic)stopMusic();return}
+  resultExt=mime.includes("mp4")?"mp4":"webm";
+  const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6000000});
+  const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  const stopped=new Promise(r=>rec.onstop=r);
+  rec.start(250);
+  const t0=performance.now();let segIdx=0,segStart=0;
+  await new Promise(resolve=>{
+    (function frame(){
+      const now=performance.now(),el=(now-t0)/1000;
+      if(cancelExport||el>=total){resolve();return}
+      while(segIdx<segs.length-1&&el-segStart>=segs[segIdx].dur){
+        segStart+=segs[segIdx].dur;segIdx++;
+        if(segs[segIdx+1])prep(segs[segIdx+1]);
+        if(segs[segIdx+2])prep(segs[segIdx+2]);
+      }
+      const seg=segs[segIdx],t=Math.min(1,(el-segStart)/seg.dur);
+      if(seg.bg){
+        if(seg.kind==="intro")drawIntroFrame(ctx,seg,t,now,title);
+        else if(seg.kind==="outro")drawOutroFrame(ctx,seg,t,now,title,name);
+        else drawSceneFrame(ctx,seg,t,now);
+      }
+      /* soft edge fades between segments */
+      const edge=Math.min(t,1-t);
+      if(edge<0.05){ctx.fillStyle="rgba(0,0,0,"+(0.55*(1-edge/0.05))+")";
+        ctx.fillRect(0,0,FW,FH)}
+      $("exportProgFill").style.width=(el/total*100)+"%";
+      $("exportMsg").textContent="製作中…"+Math.round(el/total*100)+"%（第 "
+        +Math.min(segIdx+1,segs.length)+" / "+segs.length+" 段）請保持畫面開啟";
+      requestAnimationFrame(frame);
+    })();
+  });
+  rec.stop();await stopped;
+  if(stopMusic)stopMusic();
+  exporting=false;$("exportStart").disabled=false;
+  if(cancelExport){$("exportMsg").textContent="已取消製作。";return}
+  resultBlob=new Blob(chunks,{type:mime.split(";")[0]});
+  const url=URL.createObjectURL(resultBlob);
+  const v=$("resultVideo");v.src=url;v.style.display="block";
+  $("exportCanvas").style.display="none";
+  $("exportProgFill").style.width="100%";
+  $("exportMsg").textContent="完成！"+(resultBlob.size/1048576).toFixed(1)+" MB・"+resultExt.toUpperCase()
+    +"。按下方按鈕分享到相簿／社群，或長按影片儲存。";
+  $("exportShare").style.display="";
+  toast("🎬 旅程影片完成！");
+};
+function startMusicWith(AC,dest){
+  const master=AC.createGain();master.gain.value=.9;master.connect(dest);
+  const mon=AC.createGain();mon.gain.value=.3;master.connect(mon);mon.connect(AC.destination);
+  const chords=[[130.8,261.6,329.6,392,493.9],[110,220,261.6,329.6,392],
+    [87.3,174.6,220,261.6,329.6],[98,196,246.9,293.7,392]];
+  let ci=0,stopped=false,timer;
+  (function playChord(){
+    if(stopped)return;
+    const notes=chords[ci%chords.length];ci++;
+    const t0=AC.currentTime+.05;
+    notes.forEach((f,i)=>{
+      const o=AC.createOscillator(),g=AC.createGain();
+      o.type=i===0?"sine":"triangle";o.frequency.value=f;
+      const st=t0+(i===0?0:.22*i);
+      g.gain.setValueAtTime(0,st);
+      g.gain.linearRampToValueAtTime(i===0?.16:.075,st+.04);
+      g.gain.exponentialRampToValueAtTime(.0001,st+2.6);
+      o.connect(g);g.connect(master);o.start(st);o.stop(st+2.7)});
+    timer=setTimeout(playChord,2400);
+  })();
+  return()=>{stopped=true;clearTimeout(timer);
+    try{master.gain.linearRampToValueAtTime(0,AC.currentTime+.4);
+      setTimeout(()=>AC.close(),600)}catch(e){}};
+}
+$("exportShare").onclick=async()=>{
+  if(!resultBlob)return;
+  const file=new File([resultBlob],"tokyo-trip."+resultExt,{type:resultBlob.type});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[file]}))
+      await navigator.share({files:[file],title:state.title||"東京 9 天 8 夜"});
+    else{
+      const a=document.createElement("a");
+      a.href=URL.createObjectURL(resultBlob);a.download=file.name;a.click();
+      toast("影片已下載");
+    }
+  }catch(e){}
+};
+/* ---------- init ---------- */
+(async()=>{
+  try{await idb.open();Object.assign(photos,await idb.getAll())}catch(e){}
+  renderProgress();showIntro(false);
+  if(photoCount()>0)toast("歡迎回來，已填 "+photoCount()+" 張照片，進度 "+doneCount()+" / "+scenes.length);
+})();
+</script>
+</body>
+</html>
