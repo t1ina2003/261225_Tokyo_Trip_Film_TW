@@ -81,7 +81,7 @@ body{margin:0;background:#060d16;color:var(--txt);font-family:"Noto Sans TC",sys
 .btn.ghost{background:#1a2c42;color:#dbe9f4;border:1px solid var(--line)}
 .btn:active{transform:scale(.97)}
 #infoBtns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-#infoBtns .btn{flex:1;white-space:nowrap;padding:11px 6px}
+#infoBtns .btn{flex:1 1 42%;white-space:nowrap;padding:11px 6px}
 #progressBox{padding:16px}
 #progressBox .row{display:flex;justify-content:space-between;align-items:baseline}
 #progressBox h2{margin:0;font-size:17px}
@@ -128,6 +128,17 @@ footer{padding:22px 18px 8px;color:var(--mut);font-size:12px;line-height:1.8;tex
 #resultVideo{width:min(46vw,240px);aspect-ratio:9/16;background:#000;border-radius:14px;display:none;margin:14px auto 6px}
 .sheetBtns{display:flex;gap:8px;margin-top:16px}
 .sheetBtns .btn{flex:1;padding:14px 4px}
+#galleryGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.gItem{background:#13233a;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.gItem img{width:100%;aspect-ratio:4/3.4;object-fit:cover;display:block;cursor:pointer}
+.gItem .gMeta{padding:8px 10px 4px;font-size:12.5px;color:#cfe0ee}
+.gItem .gMeta b{color:#fff}
+.gItem .gBtns{display:flex;gap:6px;padding:6px 10px 10px}
+.gItem .gBtns button{flex:1;border:1px solid var(--line);background:#0a1626;color:#dbe9f4;border-radius:9px;padding:7px 2px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+.gItem .gBtns button.main{background:var(--cyan);color:#fff;border-color:var(--cyan)}
+.gItem.isMain{outline:2px solid var(--cyan)}
+#countBadge{position:absolute;top:-12px;left:-12px;z-index:2;background:rgba(8,18,30,.88);border:1px solid var(--line);color:#fff;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:900;display:none}
+#photoCard.hasCloud #countBadge{display:block}
 #toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%) translateY(20px);z-index:99;background:rgba(10,24,40,.95);border:1px solid var(--line);color:#fff;padding:11px 18px;border-radius:999px;font-size:13.5px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;max-width:92vw;text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%)}
 @media(min-width:700px){#stageWrap{height:640px;border-radius:0 0 22px 22px}}
@@ -153,7 +164,7 @@ footer{padding:22px 18px 8px;color:var(--mut);font-size:12px;line-height:1.8;tex
       <span>越後湯澤 → 成田</span><b>預留4小時以上</b>
     </div>
     <div id="photoCard" class="hide">
-      <div id="doneBadge">✓</div>
+      <div id="doneBadge">✓</div><div id="countBadge"></div>
       <div class="ph" id="photoInner"></div>
     </div>
     <div id="sceneTag"></div>
@@ -174,6 +185,7 @@ footer{padding:22px 18px 8px;color:var(--mut);font-size:12px;line-height:1.8;tex
     <div id="infoBtns">
       <button class="btn primary" id="uploadBtn">📷 放入我的照片</button>
       <button class="btn ghost" id="doneBtn">✓ 標記完成</button>
+      <button class="btn ghost" id="galleryBtn">🖼 這站的照片</button>
       <button class="btn ghost" id="navBtn">🧭 導航去這裡</button>
     </div>
   </section>
@@ -181,7 +193,7 @@ footer{padding:22px 18px 8px;color:var(--mut);font-size:12px;line-height:1.8;tex
   <section id="progressBox">
     <div class="row"><h2>旅程進度</h2><span id="progText"></span></div>
     <div id="progTrack"><div id="progFill"></div></div>
-    <div id="progHint">照著地圖一站一站走，到了就把照片填進挖空的畫面。照片只存在你這支手機的瀏覽器裡，不會上傳。全部走完（或隨時）按下方「製作影片」，就能輸出跟參考影片同款運鏡的直式影片。</div>
+    <div id="progHint">照著地圖一站一站走，到了就把照片填進挖空的畫面。每個站點大家都可以上傳多張照片到雲端相簿，會標註上傳者，換手機也看得到；拿到連結的人都能看和上傳。全部走完（或隨時）按下方「製作影片」，就能輸出跟參考影片同款運鏡的直式影片。</div>
   </section>
 
   <div id="filters"></div>
@@ -195,6 +207,28 @@ footer{padding:22px 18px 8px;color:var(--mut);font-size:12px;line-height:1.8;tex
   <button class="btn ghost" id="shareBtn">↗ 分享進度</button>
 </div></div>
 
+<div class="modal" id="galleryModal">
+  <div class="sheet">
+    <h3 id="galleryTitle">這站的照片</h3>
+    <p id="galleryHint"></p>
+    <div id="galleryGrid"></div>
+    <div class="sheetBtns">
+      <button class="btn ghost" id="galleryClose">關閉</button>
+      <button class="btn primary" id="galleryUpload">📷 上傳照片（可多選）</button>
+    </div>
+  </div>
+</div>
+<div class="modal" id="nameModal">
+  <div class="sheet">
+    <h3>☁️ 雲端同步相簿</h3>
+    <p>每個站點大家都可以上傳照片，會標註上傳者。先告訴大家你是誰，之後上傳的照片都會掛這個名字。</p>
+    <div class="field"><label>你的名字</label><input type="text" id="myNameInput" maxlength="20" placeholder="例：佐軒"></div>
+    <div class="sheetBtns">
+      <button class="btn ghost" id="nameCancel">取消</button>
+      <button class="btn primary" id="nameSave">存好，開始上傳</button>
+    </div>
+  </div>
+</div>
 <div class="modal" id="exportModal">
   <div class="sheet">
     <h3>🎬 製作我的旅程影片</h3>
@@ -229,7 +263,7 @@ footer{padding:22px 18px 8px;color:var(--mut);font-size:12px;line-height:1.8;tex
   </div>
 </div>
 <div id="toast"></div>
-<input type="file" id="fileInput" accept="image/*" style="display:none">
+<input type="file" id="fileInput" accept="image/*" multiple style="display:none">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 "use strict";
@@ -296,7 +330,7 @@ const scenes=S.map(a=>({id:a[0],day:a[1],ch:a[2],time:a[3],title:a[4],sub:a[5],e
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* ---------- state ---------- */
-let state={done:{},caps:{},title:"東京＋越後湯澤滑雪",name:""};
+let state={done:{},caps:{},myName:"",ownerId:"",selected:{},title:"東京＋越後湯澤滑雪",name:""};
 try{Object.assign(state,JSON.parse(localStorage.getItem("tokyo-trip-film")||"{}"))}catch(e){}
 const saveState=()=>{try{localStorage.setItem("tokyo-trip-film",JSON.stringify(state))}catch(e){}};
 /* share-hash import: #p=<base36 bitmask> merges completed stops */
@@ -314,9 +348,12 @@ const idb={db:null,
     cur.onerror=()=>res(out)})},
   put(k,v){if(idb.db)idb.db.transaction("photos","readwrite").objectStore("photos").put(v,k)},
   del(k){if(idb.db)idb.db.transaction("photos","readwrite").objectStore("photos").delete(k)}};
+if(!state.ownerId){state.ownerId="u"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);saveState()}
 const capOf=s=>state.caps[s.id]||s.sub;
-const doneCount=()=>scenes.filter(s=>state.done[s.id]).length;
-const photoCount=()=>scenes.filter(s=>photos[s.id]).length;
+const doneCount=()=>scenes.filter(s=>state.done[s.id]||(cloudCounts[s.id]||0)>0).length;
+const cloudCounts={},cloudPhotos={},cloudFetchedAt={};
+const photoCount=()=>scenes.filter(s=>photos[s.id]||(cloudCounts[s.id]||0)>0).length;
+const cloudTotal=()=>Object.values(cloudCounts).reduce((a,b)=>a+b,0);
 let toastT;function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");
   clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2600)}
 /* ---------- map ---------- */
@@ -355,13 +392,14 @@ function renderList(){
     if(filter==="todo"&&state.done[s.id])return;
     if(filter==="done"&&!state.done[s.id])return;
     if(typeof filter==="number"&&s.day!==filter)return;
-    if(s.day!==lastDay){lastDay=s.day;const dn=scenes.filter(x=>x.day===s.day&&state.done[x.id]).length,
+    if(s.day!==lastDay){lastDay=s.day;const dn=scenes.filter(x=>x.day===s.day&&(state.done[x.id]||(cloudCounts[x.id]||0)>0)).length,
       dt=scenes.filter(x=>x.day===s.day).length;
       html+='<div class="dayHead">'+DAYS[s.day]+"<small>"+dn+" / "+dt+" 站完成</small></div>"}
+    const cc=cloudCounts[s.id]||0;
     html+='<div class="sceneRow'+(i===cur?" cur":"")+'" data-i="'+i+'">'
-      +'<div class="thumb'+(photos[s.id]?" has":"")+'">'+(photos[s.id]?'<img src="'+photos[s.id]+'" alt="">':"📷")+"</div>"
+      +'<div class="thumb'+(photos[s.id]?" has":"")+'">'+(photos[s.id]?'<img src="'+photos[s.id]+'" alt="">':(cc?"☁️":"📷"))+"</div>"
       +'<div class="mid"><div class="tt">'+esc(s.title)+' <span class="tm">'+s.time+"</span></div>"
-      +'<div class="ss">'+esc(capOf(s))+"｜"+esc(s.shot)+"</div></div>"
+      +'<div class="ss">'+esc(capOf(s))+"｜"+esc(s.shot)+(cc?'｜☁️ '+cc+' 張':'')+"</div></div>"
       +'<button class="checkBtn'+(state.done[s.id]?" on":"")+'" data-check="'+i+'" aria-label="標記完成">✓</button></div>'});
   $("sceneList").innerHTML=html||'<p style="text-align:center;color:var(--mut);padding:26px">這個分類還沒有站點</p>';
 }
@@ -371,7 +409,7 @@ $("sceneList").addEventListener("click",e=>{
   const row=e.target.closest(".sceneRow");if(row)selectScene(+row.dataset.i,true)});
 function renderProgress(){
   const d=doneCount(),p=photoCount();
-  $("progText").textContent=d+" / "+scenes.length+" 站・"+p+" 張照片";
+  $("progText").textContent=d+" / "+scenes.length+" 站・☁️ 共 "+cloudTotal()+" 張";
   $("progFill").style.width=(d/scenes.length*100)+"%";
 }
 /* ---------- current scene / intro ---------- */
@@ -380,7 +418,7 @@ function setChapters(active){
   [...$("chapters").children].forEach((el,i)=>{
     el.classList.toggle("on",i===active);
     const chScenes=scenes.filter(s=>s.ch===i);
-    el.classList.toggle("done",chScenes.length>0&&chScenes.every(s=>state.done[s.id]))});
+    el.classList.toggle("done",chScenes.length>0&&chScenes.every(s=>state.done[s.id]||(cloudCounts[s.id]||0)>0))});
 }
 function showIntro(fly=true){
   cur=-1;stopPlayTimer();
@@ -394,7 +432,7 @@ function showIntro(fly=true){
   $("infoTip").textContent="2/13–2/16 住上野 KOKO Hotel 玩東京：淺草晴空塔 → 上野下町＋秋葉原 → 原宿澀谷。2/17 中午前到成田機場跟滑雪團會合，共乘前往越後湯澤，滑雪到 2/20，2/21 回成田搭 JX805 回家。每一站的照片都挖空了，走到哪、拍到哪、填到哪。";
   $("infoShot").textContent="成田→上野 Skyliner 41分｜上野→淺草 地鐵5分｜成田→越後湯澤 共乘約3.5–4小時｜越後湯澤→成田 預留4小時以上";
   $("capRow").style.display="none";
-  $("uploadBtn").textContent="▶ 從第一站開始";$("doneBtn").style.display="none";$("navBtn").style.display="none";
+  $("uploadBtn").textContent="▶ 從第一站開始";$("doneBtn").style.display="none";$("navBtn").style.display="none";$("galleryBtn").style.display="none";
   setChapters(0);
   if(curPin){map.removeLayer(curPin);curPin=null}
   if(fly)map.flyTo([36.30,139.45],8,{duration:1.6});
@@ -404,20 +442,25 @@ function selectScene(i,scroll){
   cur=i;const s=scenes[i];
   $("heroTitle").style.opacity=0;$("distCard").style.opacity=0;
   const card=$("photoCard");card.classList.remove("hide");
-  card.classList.toggle("isdone",!!state.done[s.id]);
+  const cc=cloudCounts[s.id]||0;
+  card.classList.toggle("isdone",!!state.done[s.id]||cc>0);
   card.classList.toggle("empty",!photos[s.id]);
   card.classList.toggle("filled",!!photos[s.id]);
+  card.classList.toggle("hasCloud",cc>0);
+  $("countBadge").textContent="☁️ "+cc+" 張";
   $("photoInner").innerHTML=photos[s.id]
     ?'<img src="'+photos[s.id]+'" alt="'+esc(s.title)+'">'
-    :'<div class="hollow">'+camSVG+'<div class="t1">放入你的照片</div><div class="t2">'+esc(s.shot)+"<br>點這裡上傳</div></div>";
+    :'<div class="hollow">'+camSVG+'<div class="t1">'+(cc?"載入雲端照片中…":"放入你的照片")+'</div><div class="t2">'+esc(s.shot)+"<br>"+(cc?"大家已上傳 "+cc+" 張":"點這裡上傳到雲端")+"</div></div>";
+  fetchScenePhotos(s.id);
   $("subZh").textContent=capOf(s);$("subEn").textContent=s.en;
   $("sceneTag").innerHTML="<b>Day "+s.day+"</b>・第 "+(i+1)+" / "+scenes.length+" 站";
   $("infoDay").textContent="Day "+s.day;$("infoTime").textContent=s.time;
   $("infoTitle").textContent=s.title;$("infoTip").textContent=s.tip;
   $("infoShot").textContent="📷 這站拍什麼："+s.shot;
   $("capRow").style.display="flex";$("capInput").value=capOf(s);
-  $("uploadBtn").textContent=photos[s.id]?"📷 換一張照片":"📷 放入我的照片";
-  $("doneBtn").style.display="";$("navBtn").style.display="";
+  $("uploadBtn").textContent="📷 上傳照片到這站";
+  $("galleryBtn").textContent="🖼 這站的照片"+(cc?"（"+cc+"）":"");
+  $("doneBtn").style.display="";$("navBtn").style.display="";$("galleryBtn").style.display="";
   $("doneBtn").textContent=state.done[s.id]?"↩ 取消完成":"✓ 標記完成";
   setChapters(s.ch);
   if(curPin)map.removeLayer(curPin);
@@ -442,26 +485,163 @@ $("capInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("capSave").cli
 $("capSave").onclick=()=>{if(cur<0)return;const v=$("capInput").value.trim();
   if(v)state.caps[scenes[cur].id]=v;else delete state.caps[scenes[cur].id];
   saveState();$("subZh").textContent=capOf(scenes[cur]);renderList();toast("字幕已存，會進影片")};
-/* ---------- photo upload ---------- */
-let uploadTarget=-1;
-function askPhoto(i){uploadTarget=i;$("fileInput").click()}
-$("photoCard").onclick=()=>{if($("stageWrap").classList.contains("cinema"))return;if(cur>=0)askPhoto(cur)};
+/* ---------- photo upload + cloud sync ---------- */
+let uploadTarget=-1,pendingUpload=null;
+function askPhoto(i){
+  uploadTarget=i;
+  if(!state.myName){pendingUpload=()=>$("fileInput").click();
+    $("myNameInput").value="";$("nameModal").classList.add("open");
+    setTimeout(()=>$("myNameInput").focus(),80);return}
+  $("fileInput").click();
+}
+$("nameCancel").onclick=()=>{$("nameModal").classList.remove("open");pendingUpload=null};
+$("nameSave").onclick=()=>{
+  const v=$("myNameInput").value.trim();
+  if(!v){toast("先輸入名字，大家才知道照片是誰傳的");return}
+  state.myName=v;saveState();$("nameModal").classList.remove("open");
+  toast("好，之後上傳都會標註「"+v+"」");
+  if(pendingUpload){const f=pendingUpload;pendingUpload=null;f()}
+};
+$("myNameInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("nameSave").click()});
+$("photoCard").onclick=()=>{
+  if($("stageWrap").classList.contains("cinema"))return;
+  if(cur<0)return;
+  if(photos[scenes[cur].id]||(cloudCounts[scenes[cur].id]||0)>0)openGallery(cur);
+  else askPhoto(cur)};
 $("uploadBtn").onclick=()=>{if(cur<0)selectScene(0,true);else askPhoto(cur)};
+async function compressPhoto(f){
+  const bmp=await createImageBitmap(f);
+  const scale=Math.min(1,960/Math.max(bmp.width,bmp.height));
+  const c=document.createElement("canvas");
+  c.width=Math.round(bmp.width*scale);c.height=Math.round(bmp.height*scale);
+  c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+  return c.toDataURL("image/jpeg",.82);
+}
 $("fileInput").addEventListener("change",async e=>{
-  const f=e.target.files[0];e.target.value="";if(!f||uploadTarget<0)return;
-  try{
-    const bmp=await createImageBitmap(f);
-    const scale=Math.min(1,1080/Math.max(bmp.width,bmp.height));
-    const c=document.createElement("canvas");
-    c.width=Math.round(bmp.width*scale);c.height=Math.round(bmp.height*scale);
-    c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
-    const url=c.toDataURL("image/jpeg",.85);
-    const s=scenes[uploadTarget];
-    photos[s.id]=url;idb.put(s.id,url);
+  const files=[...e.target.files];e.target.value="";
+  if(!files.length||uploadTarget<0)return;
+  const s=scenes[uploadTarget];let ok=0;
+  for(const f of files){
+    try{
+      toast("上傳中…"+(ok+1)+" / "+files.length);
+      const url=await compressPhoto(f);
+      const r=await fetch("/api/photos",{method:"POST",
+        headers:{"content-type":"application/json"},
+        body:JSON.stringify({sceneId:s.id,name:state.myName,owner:state.ownerId,data:url})});
+      if(!r.ok)throw new Error("upload failed");
+      const rec=await r.json();
+      photos[s.id]=url;idb.put(s.id,url);
+      cloudCounts[s.id]=(cloudCounts[s.id]||0)+1;
+      (cloudPhotos[s.id]=cloudPhotos[s.id]||[]).push(
+        {id:rec.id,name:state.myName,ts:rec.ts,data:url,mine:true});
+      state.selected[s.id]=rec.id;
+      ok++;
+    }catch(err){toast("有一張上傳失敗，檢查網路再試")}
+  }
+  if(ok){
     state.done[s.id]=1;saveState();renderProgress();
     selectScene(uploadTarget,false);
-    toast("✓ 「"+s.title+"」照片已填入（"+photoCount()+" / "+scenes.length+"）");
-  }catch(err){toast("這張照片讀不進來，換一張試試")}
+    if($("galleryModal").classList.contains("open"))renderGallery();
+    toast("☁️ 已上傳 "+ok+" 張到「"+s.title+"」，標註 "+state.myName);
+  }
+});
+async function fetchCounts(){
+  try{
+    const r=await fetch("/api/counts");if(!r.ok)return;
+    const j=await r.json();
+    const before=cloudTotal();
+    Object.keys(cloudCounts).forEach(k=>delete cloudCounts[k]);
+    Object.assign(cloudCounts,j.counts||{});
+    renderProgress();renderList();
+    if(cur>=0){
+      const s=scenes[cur],cc=cloudCounts[s.id]||0;
+      $("galleryBtn").textContent="🖼 這站的照片"+(cc?"（"+cc+"）":"");
+      $("countBadge").textContent="☁️ "+cc+" 張";
+      $("photoCard").classList.toggle("hasCloud",cc>0);
+      if(cc&&(cloudPhotos[s.id]||[]).length!==cc)fetchScenePhotos(s.id,true);
+    }
+    return cloudTotal()!==before;
+  }catch(e){return false}
+}
+async function fetchScenePhotos(sceneId,force){
+  if(!force&&cloudFetchedAt[sceneId]&&Date.now()-cloudFetchedAt[sceneId]<30000)return;
+  cloudFetchedAt[sceneId]=Date.now();
+  try{
+    const r=await fetch("/api/scene/"+encodeURIComponent(sceneId),
+      {headers:{"x-owner":state.ownerId}});
+    if(!r.ok)return;
+    const j=await r.json();
+    cloudPhotos[sceneId]=j.photos||[];
+    cloudCounts[sceneId]=cloudPhotos[sceneId].length;
+    const chosen=cloudPhotos[sceneId].find(p=>p.id===state.selected[sceneId])
+      ||cloudPhotos[sceneId][cloudPhotos[sceneId].length-1];
+    if(chosen){photos[sceneId]=chosen.data;idb.put(sceneId,chosen.data)}
+    renderProgress();
+    if(cur>=0&&scenes[cur].id===sceneId&&!$("stageWrap").classList.contains("cinema"))
+      selectScene(cur,false);
+    else renderList();
+    if($("galleryModal").classList.contains("open"))renderGallery();
+  }catch(e){}
+}
+setInterval(()=>{if(!document.hidden)fetchCounts()},20000);
+/* ---------- gallery ---------- */
+let galleryScene=-1;
+function openGallery(i){
+  galleryScene=i;
+  $("galleryModal").classList.add("open");
+  renderGallery();
+  fetchScenePhotos(scenes[i].id,true);
+}
+function renderGallery(){
+  if(galleryScene<0)return;
+  const s=scenes[galleryScene],list=cloudPhotos[s.id]||[];
+  $("galleryTitle").textContent="🖼 "+s.title+"的照片";
+  $("galleryHint").textContent=list.length
+    ?"共 "+list.length+" 張，大家都可以上傳。點照片設為主圖，影片會用主圖那張。"
+    :"還沒有人上傳這站，你來當第一個。";
+  $("galleryGrid").innerHTML=list.map(p=>{
+    const isMain=photos[s.id]===p.data;
+    const d=new Date(p.ts);
+    const when=(d.getMonth()+1)+"/"+d.getDate()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+    return '<div class="gItem'+(isMain?" isMain":"")+'">'
+      +'<img src="'+p.data+'" data-main="'+p.id+'" alt="">'
+      +'<div class="gMeta"><b>'+esc(p.name)+'</b> 上傳・'+when+(isMain?"・⭐ 主圖":"")+"</div>"
+      +'<div class="gBtns"><button data-main="'+p.id+'" class="'+(isMain?"main":"")+'">'
+      +(isMain?"⭐ 主圖":"設為主圖")+"</button>"
+      +(p.mine?'<button data-del="'+p.id+'">刪除</button>':"")
+      +"</div></div>"}).join("");
+}
+$("galleryBtn").onclick=()=>{if(cur>=0)openGallery(cur)};
+$("galleryClose").onclick=()=>$("galleryModal").classList.remove("open");
+$("galleryUpload").onclick=()=>{if(galleryScene>=0)askPhoto(galleryScene)};
+$("galleryGrid").addEventListener("click",async e=>{
+  const s=scenes[galleryScene];
+  const del=e.target.closest("[data-del]");
+  if(del){
+    if(!confirm("刪除這張你上傳的照片？"))return;
+    try{
+      const r=await fetch("/api/photos/"+encodeURIComponent(s.id)+"/"+encodeURIComponent(del.dataset.del),
+        {method:"DELETE",headers:{"content-type":"application/json"},
+         body:JSON.stringify({owner:state.ownerId})});
+      if(!r.ok)throw new Error("delete failed");
+      cloudPhotos[s.id]=(cloudPhotos[s.id]||[]).filter(p=>p.id!==del.dataset.del);
+      cloudCounts[s.id]=cloudPhotos[s.id].length;
+      if(state.selected[s.id]===del.dataset.del)delete state.selected[s.id];
+      const last=cloudPhotos[s.id][cloudPhotos[s.id].length-1];
+      if(last){photos[s.id]=last.data;idb.put(s.id,last.data)}
+      else{delete photos[s.id];idb.del(s.id)}
+      saveState();renderGallery();renderProgress();selectScene(galleryScene,false);
+      toast("已刪除");
+    }catch(err){toast("刪除失敗，檢查網路再試")}
+    return;
+  }
+  const main=e.target.closest("[data-main]");
+  if(main){
+    const p=(cloudPhotos[s.id]||[]).find(x=>x.id===main.dataset.main);
+    if(p){state.selected[s.id]=p.id;photos[s.id]=p.data;idb.put(s.id,p.data);
+      saveState();renderGallery();selectScene(galleryScene,false);
+      toast("⭐ 已設為主圖（"+p.name+" 上傳）")}
+  }
 });
 /* ---------- snow ---------- */
 (function(){const cv=$("snow"),ctx=cv.getContext("2d");let W,H,flakes=[];
@@ -709,6 +889,10 @@ $("exportStart").onclick=async()=>{
   const title=$("filmTitle").value.trim()||"東京＋越後湯澤滑雪";
   const name=$("filmName").value.trim();
   state.title=title;state.name=name;saveState();
+  $("exportMsg").textContent="同步雲端照片中…";
+  await fetchCounts();
+  await Promise.all(scenes.filter(s=>(cloudCounts[s.id]||0)>0)
+    .map(s=>fetchScenePhotos(s.id,true)));
   const chosen=scenes.filter(s=>scope==="all"||photos[s.id]);
   if(!chosen.length){toast("還沒有任何照片，先去填幾站再來製作");return}
   if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){
@@ -830,7 +1014,7 @@ $("exportShare").onclick=async()=>{
 /* ---------- init ---------- */
 (async()=>{
   try{await idb.open();Object.assign(photos,await idb.getAll())}catch(e){}
-  renderProgress();showIntro(false);
+  renderProgress();showIntro(false);fetchCounts();
   if(photoCount()>0)toast("歡迎回來，已填 "+photoCount()+" 張照片，進度 "+doneCount()+" / "+scenes.length);
 })();
 </script>
