@@ -532,6 +532,7 @@ $("fileInput").addEventListener("change",async e=>{
       const rec=await r.json();
       photos[s.id]=url;idb.put(s.id,url);
       cloudCounts[s.id]=(cloudCounts[s.id]||0)+1;
+      cloudFetchedAt["up:"+s.id]=Date.now();
       (cloudPhotos[s.id]=cloudPhotos[s.id]||[]).push(
         {id:rec.id,name:state.myName,ts:rec.ts,data:url,mine:true});
       state.selected[s.id]=rec.id;
@@ -550,8 +551,13 @@ async function fetchCounts(){
     const r=await fetch("/api/counts");if(!r.ok)return;
     const j=await r.json();
     const before=cloudTotal();
+    /* KV list is eventually consistent: keep local counts for ~2 min after upload */
+    const merged={...(j.counts||{})};
+    for(const k in cloudCounts)
+      if(Date.now()-(cloudFetchedAt["up:"+k]||0)<120000)
+        merged[k]=Math.max(merged[k]||0,cloudCounts[k]);
     Object.keys(cloudCounts).forEach(k=>delete cloudCounts[k]);
-    Object.assign(cloudCounts,j.counts||{});
+    Object.assign(cloudCounts,merged);
     renderProgress();renderList();
     if(cur>=0){
       const s=scenes[cur],cc=cloudCounts[s.id]||0;
@@ -571,8 +577,13 @@ async function fetchScenePhotos(sceneId,force){
       {headers:{"x-owner":state.ownerId}});
     if(!r.ok)return;
     const j=await r.json();
-    cloudPhotos[sceneId]=j.photos||[];
-    cloudCounts[sceneId]=cloudPhotos[sceneId].length;
+    const serverPhotos=j.photos||[];
+    const serverIds=new Set(serverPhotos.map(p=>p.id));
+    const localOnly=(cloudPhotos[sceneId]||[]).filter(p=>!serverIds.has(p.id)
+      &&Date.now()-p.ts<120000);
+    cloudPhotos[sceneId]=[...serverPhotos,...localOnly].sort((a,b)=>a.ts-b.ts);
+    cloudCounts[sceneId]=Math.max(cloudPhotos[sceneId].length,
+      Date.now()-(cloudFetchedAt["up:"+sceneId]||0)<120000?(cloudCounts[sceneId]||0):0);
     const chosen=cloudPhotos[sceneId].find(p=>p.id===state.selected[sceneId])
       ||cloudPhotos[sceneId][cloudPhotos[sceneId].length-1];
     if(chosen){photos[sceneId]=chosen.data;idb.put(sceneId,chosen.data)}
