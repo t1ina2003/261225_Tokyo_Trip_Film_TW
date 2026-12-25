@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>東京 9 天 8 夜｜我的旅程影片模板</title>
-<meta name="description" content="2027 年 2 月東京 9 天 8 夜：照著衛星地圖走、沿途把照片填進挖空的畫面，最後一鍵輸出成你的旅程影片。">
+<title>東京＋越後湯澤滑雪 9 天 8 夜｜旅程影片模板</title>
+<meta name="description" content="2027 年 2 月東京 4 天＋越後湯澤滑雪：照著衛星地圖走、沿途把照片填進挖空的畫面，最後一鍵輸出成你的旅程影片。">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
@@ -28,7 +28,7 @@ body{margin:0;background:#060d16;color:var(--txt);font-family:"Noto Sans TC",sys
 #storyFill{height:100%;width:0;background:#fff;border-radius:2px}
 #stageWrap.cinema #storyBar{display:block}
 #heroTitle{position:absolute;z-index:6;left:0;right:0;top:9%;padding:18px 0 26px;background:radial-gradient(ellipse 90% 100% at 50% 42%,rgba(4,12,22,.55),rgba(4,12,22,0) 72%);text-align:center;pointer-events:none;text-shadow:0 3px 18px rgba(0,0,0,.75);transition:opacity .5s}
-#heroTitle .big{font-family:"Noto Serif TC",serif;font-weight:900;font-size:68px;letter-spacing:.14em;line-height:1.05}
+#heroTitle .big{font-family:"Noto Serif TC",serif;font-weight:900;font-size:52px;letter-spacing:.08em;line-height:1.05}
 #heroTitle .big b{color:#ffb7c9;font-weight:900}
 #heroTitle .sub{font-size:15px;letter-spacing:.38em;margin-top:5px;font-weight:700;text-indent:.38em}
 #heroTitle .en{font-size:11px;letter-spacing:.26em;color:#cfe3ef;margin-top:4px;text-indent:.26em}
@@ -140,15 +140,15 @@ footer{padding:22px 18px 8px;color:var(--mut);font-size:12px;line-height:1.8;tex
     <div id="storyBar"><div id="storyFill"></div></div>
     <button id="exitCinema">✕ 結束播放</button>
     <div id="heroTitle">
-      <div class="big"><b>東</b>京</div>
-      <div class="sub">9天8夜路線指南</div>
-      <div class="en">TOKYO 9-DAY ROUTE</div>
+      <div class="big"><b>東</b>京滑雪</div>
+      <div class="sub">東京4天＋越後湯澤</div>
+      <div class="en">TOKYO + ECHIGO-YUZAWA SKI</div>
     </div>
     <div id="distCard">
       <span>成田機場 → 上野</span><b>Skyliner 41分</b>
       <span>上野 → 淺草</span><b>地鐵 5分</b>
-      <span>上野 → 澀谷</span><b>JR 約30分</b>
-      <span>上野 → 鎌倉</span><b>約1小時</b>
+      <span>成田 → 越後湯澤</span><b>共乘約3.5–4小時</b>
+      <span>越後湯澤 → 成田</span><b>預留4小時以上</b>
     </div>
     <div id="photoCard" class="hide">
       <div id="doneBadge">✓</div>
@@ -162,7 +162,7 @@ footer{padding:22px 18px 8px;color:var(--mut);font-size:12px;line-height:1.8;tex
   </div>
 
   <section id="info">
-    <div id="infoTop"><span id="infoDay">引言</span><span id="infoTime"></span><span id="infoTitle">東京 9 天 8 夜</span></div>
+    <div id="infoTop"><span id="infoDay">引言</span><span id="infoTime"></span><span id="infoTitle">東京＋越後湯澤滑雪</span></div>
     <p id="infoTip"></p>
     <div id="infoShot"></div>
     <div id="capRow" style="display:none">
@@ -184,7 +184,7 @@ footer{padding:22px 18px 8px;color:var(--mut);font-size:12px;line-height:1.8;tex
 
   <div id="filters"></div>
   <main id="sceneList"></main>
-  <footer>2027/2/13–2/21 東京行程模板，照片位置全部挖空等你填。營業時間與預約規則出發前請再確認。<br>衛星圖 © Esri, Maxar, Earthstar Geographics｜地圖 © OpenStreetMap contributors</footer>
+  <footer>2027/2/13–2/16 東京、2/17–2/21 越後湯澤滑雪行程模板，照片位置全部挖空等你填。營業時間與預約規則出發前請再確認。<br>衛星圖 © Esri, Maxar, Earthstar Geographics｜地圖 © OpenStreetMap contributors</footer>
 </div>
 
 <div id="actionBar"><div class="inner">
@@ -233,15 +233,15 @@ footer{padding:22px 18px 8px;color:var(--mut);font-size:12px;line-height:1.8;tex
 "use strict";
 /* ================= 資料：照參考影片拆的 39 個挖空站點 =================
    [id, day, chapter, time, title, subtitle, en, lat, lng, zoom, tip, shotHint] */
-const CHAPTERS=["引言","上野·淺草","原宿·澀谷","築地·銀座","近郊一日遊","秋葉原·新宿","豐洲·台場","返程"];
-const CH_SHORT=["引言","上野淺草","原宿澀谷","築地銀座","近郊","秋葉原","豐洲台場","返程"];
-const DAYS={1:"第一天 2/13（六）｜落地東京，住進上野",2:"第二天 2/14（日）｜情人節：淺草與晴空塔",3:"第三天 2/15（一）｜上野慢逛：谷中・根津・湯島梅花",4:"第四天 2/16（二）｜原宿・表參道・澀谷",5:"第五天 2/17（三）｜築地・銀座・東京站",6:"第六天 2/18（四）｜近郊一日遊（二選一）",7:"第七天 2/19（五）｜秋葉原・下北澤・新宿",8:"第八天 2/20（六）｜豐洲・台場",9:"第九天 2/21（日）｜睡到自然醒，晚上飛回家"};
+const CHAPTERS=["引言","上野·淺草","東京散步","往越後湯澤","滑雪日","湯澤溫泉","返程"];
+const CH_SHORT=["引言","上野淺草","東京散步","往湯澤","滑雪日","湯澤溫泉","返程"];
+const DAYS={1:"第一天 2/13（六）｜落地東京，住進上野",2:"第二天 2/14（日）｜情人節：淺草與晴空塔",3:"第三天 2/15（一）｜上野下町＋秋葉原",4:"第四天 2/16（二）｜原宿・澀谷，東京最後一晚",5:"第五天 2/17（三）｜中午前到成田，共乘往越後湯澤",6:"第六天 2/18（四）｜滑雪第一天",7:"第七天 2/19（五）｜滑雪第二天＋湯澤溫泉街",8:"第八天 2/20（六）｜最後滑雪日",9:"第九天 2/21（日）｜回成田，晚上飛回家"};
 const S=[
-["nrt-in",1,1,"12:35","成田機場落地","第一天落地成田機場","Landing at Narita Airport",35.7720,140.3920,12,"星宇 JX800 08:25 桃園出發、12:35 抵達成田。入境後先買 Skyliner 車票，順便領預約好的票券。","拍機場大廳或飛機窗外"],
-["skyliner",1,1,"下午","Skyliner 進上野","搭 Skyliner 直達上野","Skyliner straight to Ueno",35.7135,139.7785,14,"成田到京成上野約 41 分鐘，全程對號座。車上先把飯店位置和晚餐查好。","拍列車窗外風景"],
-["koko",1,1,"下午","KOKO Hotel 上野站前","入住上野的 KOKO Hotel","Check in at KOKO Hotel Ueno",35.7115,139.7775,16,"這趟的基地。放下行李先休息一下，晚上就在附近吃喝，不用跑遠。","拍飯店房間或窗外"],
+["nrt-in",1,1,"12:35","成田機場落地","第一天落地成田機場","Landing at Narita Airport",35.7720,140.3920,12,"星宇 JX800 08:25 桃園出發、12:35 抵達成田。入境後買 Skyliner 車票，順便領預約好的票券。","拍機場大廳或飛機窗外"],
+["skyliner",1,1,"下午","Skyliner 進上野","搭 Skyliner 直達上野","Skyliner straight to Ueno",35.7135,139.7785,14,"成田到京成上野約 41 分鐘，全程對號座。東京只待到 2/16，行程排鬆但別浪費。","拍列車窗外風景"],
+["koko",1,1,"下午","KOKO Hotel 上野站前","入住上野的 KOKO Hotel","Check in at KOKO Hotel Ueno",35.7115,139.7775,16,"東京段的基地，住到 2/17 早上退房。放下行李先休息，晚上就在附近吃喝。","拍飯店房間或窗外"],
 ["shimura",1,1,"傍晚前","志村商店巧克力福袋","先衝志村商店的千元巧克力福袋","Shimura Shoten chocolate lucky bag",35.7095,139.7740,17,"阿美橫町名物 ¥1,000 巧克力福袋，17:30 就收、只收現金，老闆聽到台灣人常會加碼。第一天先來才不會撲空。","拍福袋戰利品"],
-["ameyoko",1,1,"傍晚","阿美橫町","傍晚逛阿美橫町","Ameyoko market in the evening",35.7090,139.7745,16,"上野站旁的露天市場街，藥妝、零食、海鮮丼全擠在一起，先摸清地形，後面幾天還會回來。","拍熱鬧的市場街"],
+["ameyoko",1,1,"傍晚","阿美橫町","傍晚逛阿美橫町","Ameyoko market in the evening",35.7090,139.7745,16,"上野站旁的露天市場街，藥妝、零食、海鮮丼全擠在一起，先摸清地形。","拍熱鬧的市場街"],
 ["kamo",1,1,"晚餐","拉麵 鴨to葱","晚餐吃鴨to葱拉麵","Duck and scallion ramen for dinner",35.7105,139.7748,17,"阿美橫町高架下的人氣拉麵，鴨肉湯頭清爽，記得先在門口機器買食券再排隊。","拍拉麵特寫"],
 ["ueno-night",1,1,"晚上","上野公園夜散步","晚上去上野公園散步","An evening walk in Ueno Park",35.7148,139.7730,15,"吃飽在上野公園慢慢走回飯店，2 月晚上很冷，圍巾手套戴好。","拍公園夜景"],
 ["egg-baby",2,2,"早午餐","EGG BABY CAFE","情人節從半熟蛋三明治開始","Valentine brunch at Egg Baby Cafe",35.7055,139.7735,16,"御徒町高架下的超人氣咖啡，半熟蛋三明治＋硬布丁是招牌，假日要排隊，早點去。","拍蛋三明治＋布丁"],
@@ -250,48 +250,51 @@ const S=[
 ["sumida",2,2,"下午","隅田川・吾妻橋","隅田川邊看晴空塔","Tokyo Skytree across the Sumida River",35.7105,139.7985,15,"吾妻橋上是晴空塔＋朝日啤酒金色火焰的經典同框機位。","拍晴空塔同框照"],
 ["skytree",2,2,"傍晚","東京晴空塔","傍晚登上晴空塔","Up Tokyo Skytree at dusk",35.7101,139.8107,15,"展望台票建議先上網預約傍晚時段，一次看白天、夕陽、夜景三種東京。","拍展望台夜景"],
 ["ninomiya",2,2,"晚餐","すし処 二ノ宮","晚餐吃龍珠卷壽司","Dragon ball sushi rolls for dinner",35.7135,139.7790,16,"回上野站旁吃爆紅的龍珠卷，おまかせ 15 貫 ¥4,840 左右，情人節晚餐先訂位比較保險。","拍壽司全盤"],
-["tokyo-tower",2,2,"晚上","東京鐵塔夜景","情人節的東京鐵塔","Tokyo Tower on Valentine night",35.6586,139.7454,15,"吃飽還有力氣就衝東京鐵塔，2 月點燈的鐵塔是整趟最浪漫的一幕；累了就回飯店，這站可跳過。","拍鐵塔夜景人像"],
+["tokyo-tower",2,2,"晚上","東京鐵塔夜景","情人節的東京鐵塔","Tokyo Tower on Valentine night",35.6586,139.7454,15,"吃飽還有力氣就衝東京鐵塔，2 月點燈的鐵塔是東京段最浪漫的一幕；累了就回飯店，這站可跳過。","拍鐵塔夜景人像"],
 ["yanaka",3,3,"上午","谷中銀座","上午逛谷中銀座老街","Yanaka Ginza old shopping street",35.7275,139.7655,16,"週一很多博物館休館，這天走下町路線。谷中銀座是貓咪小店和惣菜店的老商店街，夕陽階梯很出片。","拍夕陽階梯與商店街"],
 ["nezu",3,3,"中午","根津神社","根津神社的千本鳥居","Thousand torii gates at Nezu Shrine",35.7203,139.7608,16,"江戶時代的神社，迷你千本鳥居隧道不用去京都就拍得到，人也少很多。","在鳥居隧道拍人像"],
 ["yushima",3,3,"下午","湯島天滿宮梅花","湯島天滿宮看梅花","Plum blossoms at Yushima Tenjin",35.7078,139.7688,16,"2 月中正是梅花祭期間，滿園梅花配紅色神社，是這趟最早的春天。","拍梅花＋神社"],
 ["minatoya",3,3,"午餐","みなとや海鮮丼","午餐吃平價海鮮丼和章魚燒","Seafood bowl and takoyaki",35.7098,139.7742,17,"阿美橫町的平價海鮮丼＋大顆章魚燒，站著吃也甘願。","拍海鮮丼特寫"],
-["niki",3,3,"下午","二木の菓子","二木菓子爆買伴手禮","Snack shopping at Niki no Kashi",35.7108,139.7745,17,"零食伴手禮一次買齊，有免稅櫃台，記得帶護照。先買好寄放飯店，後面輕鬆玩。","拍零食戰利品"],
-["ueno-park",3,3,"傍晚","上野公園・不忍池","傍晚在不忍池邊散步","Sunset by Shinobazu Pond",35.7110,139.7715,15,"弁天堂和池邊步道，傍晚光線最柔，慢慢走回飯店吃晚餐。","拍不忍池夕景"],
+["niki",3,3,"下午","二木の菓子","二木菓子爆買伴手禮","Snack shopping at Niki no Kashi",35.7108,139.7745,17,"零食伴手禮一次買齊，有免稅櫃台，記得帶護照。先買好，後面滑雪段不用惦記。","拍零食戰利品"],
+["akihabara",3,3,"傍晚","秋葉原電器街","傍晚逛秋葉原","Akihabara in the evening",35.6984,139.7731,16,"上野搭山手線 2 站就到。電器、公仔、扭蛋、遊戲店，逛到晚餐時間剛好。","拍電器街招牌"],
+["kanda",3,3,"晚上","神田明神","神田明神參拜","Kanda Myojin shrine",35.7020,139.7678,16,"秋葉原旁的江戶總鎮守，動漫聯名御守很有名，順路吃神田的蕎麥麵老店。","拍朱紅色社殿"],
 ["meiji",4,4,"上午","明治神宮","上午走進明治神宮森林","Into the forest of Meiji Jingu",35.6764,139.6993,15,"原宿站旁的城市森林，大鳥居和參道杉樹林讓人忘記在東京市中心。","拍大鳥居"],
 ["takeshita",4,4,"中午","竹下通","竹下通吃可麗餅","Crepes on Takeshita Street",35.6715,139.7035,17,"原宿最熱鬧的一條街，可麗餅、彩虹棉花糖、扭蛋店，一路逛到表參道。","拍竹下通街景"],
 ["omotesando",4,4,"下午","表參道","表參道逛街喝咖啡","Omotesando shopping and coffee",35.6655,139.7125,16,"精品旗艦店建築一間比一間誇張，巷子裡藏很多好咖啡和雜貨店。","拍表參道林蔭大道"],
 ["shibuya-cross",4,4,"傍晚","澀谷十字路口","澀谷十字路口人潮","The Shibuya scramble crossing",35.6595,139.7005,16,"全世界最忙的十字路口，跟忠犬八公像合照後上展望台等夕陽。","拍十字路口人潮"],
-["shibuya-sky",4,4,"夕陽","SHIBUYA SKY","在澀谷上空看夕陽","Sunset from Shibuya Sky",35.6585,139.7023,16,"露天展望台票非常搶手，出發前一個月就要上網搶夕陽時段。","拍展望台夕陽人像"],
-["tsukiji",5,5,"早餐","築地場外市場","早餐在築地場外市場解決","Breakfast at Tsukiji outer market",35.6654,139.7707,16,"玉子燒、海鮮丼、烤扇貝邊走邊吃，熱門店先抽號碼牌。早點去避開人潮。","拍海鮮丼或玉子燒"],
-["ginza",5,5,"中午","銀座","中午逛銀座","Ginza at midday",35.6717,139.7650,16,"和光鐘樓十字路口是地標，百貨和旗艦店慢慢逛，找間喫茶店休息。","拍和光鐘樓"],
-["tokyo-station",5,5,"下午","東京站丸之內","東京站紅磚站舍","Tokyo Station Marunouchi building",35.6812,139.7671,16,"百年紅磚站舍配高樓群，站前廣場是經典機位，站內伴手禮也超好買。","拍站舍全景"],
-["imperial",5,5,"傍晚","皇居外苑二重橋","皇居外苑看二重橋","Nijubashi Bridge at the Imperial Palace",35.6852,139.7528,15,"從東京站散步過去，護城河＋二重橋＋松樹，傍晚光線最美。","拍二重橋倒影"],
-["kamakura-st",6,6,"上午・A案","鎌倉小町通","A案：鎌倉小町通邊走邊吃","Option A: Komachi street, Kamakura",35.3190,139.5505,15,"上野搭 JR 上野東京線直達鎌倉約 1 小時。小町通吃吻仔魚丼、抹茶冰淇淋。","拍小町通商店街"],
-["daibutsu",6,6,"中午・A案","鎌倉大佛","鎌倉大佛","The Great Buddha of Kamakura",35.3167,139.5357,15,"高德院露天大佛，搭江之電到長谷站步行前往，順路逛長谷寺。","跟大佛合照"],
-["enoden",6,6,"傍晚・A案","江之電・鎌倉高校前","江之電平交道看海","Enoden crossing by the sea",35.3065,139.5008,15,"灌籃高手平交道，電車＋海＋夕陽，拍完沿海散步到七里濱看富士山剪影。","拍平交道與電車"],
-["chureito",6,6,"上午・B案","新倉山淺間公園","B案：五重塔配富士山","Option B: pagoda with Mt. Fuji",35.5010,138.8010,13,"要早出發搭巴士或 JR 到下吉田，爬上觀景台就是五重塔＋富士山的明信片畫面，天氣決定一切。","拍五重塔＋富士山"],
-["kawaguchiko",6,6,"下午・B案","河口湖","河口湖邊看富士山","Mt. Fuji over Lake Kawaguchi",35.5170,138.7510,12,"湖畔散步、搭纜車上天上山，2 月的富士山雪頂最完整。回程巴士先訂好。","拍湖＋富士山同框"],
-["akihabara",7,7,"上午","秋葉原電器街","上午逛秋葉原","Akihabara in the morning",35.6984,139.7731,16,"上野搭山手線 2 站就到。電器、公仔、扭蛋、遊戲店，一不小心就逛掉半天。","拍電器街招牌"],
-["kanda",7,7,"中午","神田明神","神田明神參拜","Kanda Myojin shrine",35.7020,139.7678,16,"秋葉原旁的江戶總鎮守，動漫聯名御守很有名，順路吃神田的蕎麥麵老店。","拍朱紅色社殿"],
-["shimokitazawa",7,7,"下午","下北澤古著街","下北澤挖古著","Vintage hunting in Shimokitazawa",35.6615,139.6680,16,"古著店和唱片行密度全東京最高，慢慢挖寶，累了找間小咖啡店。","拍古著店街景"],
-["shinjuku",7,7,"晚上","新宿夜景","新宿看夜景","Shinjuku lights at night",35.6896,139.6917,15,"都廳展望台免費看東京夜景，或在歌舞伎町哥吉拉頭下拍照，晚餐吃一蘭或燒肉。","拍新宿霓虹夜景"],
-["teamlab",8,8,"上午","teamLab Planets","上午進 teamLab 的水裡","Walking through water at teamLab",35.6490,139.7898,15,"豐洲的沉浸式美術館要赤腳涉水，票一定要先上網預約，穿方便捲褲管的衣服。","拍光影展間"],
-["toyosu",8,8,"中午","豐洲市場・千客萬來","豐洲市場吃海鮮","Seafood at Toyosu Market",35.6455,139.7850,15,"市場旁的千客萬來有溫泉和美食街，海鮮丼和壽司在這解決午餐。","拍海鮮丼"],
-["odaiba",8,8,"傍晚","台場海濱","台場看彩虹大橋","Rainbow Bridge from Odaiba",35.6280,139.7760,14,"自由女神像＋彩虹大橋＋東京鐵塔同框，傍晚到夜景一次收齊。","拍彩虹大橋夜景"],
-["gundam",8,8,"晚上","獨角獸鋼彈","獨角獸鋼彈變身秀","Unicorn Gundam transformation",35.6250,139.7755,16,"DiverCity 門口的等身鋼彈，整點有燈光變身秀，鋼彈迷必朝聖。","跟鋼彈合照"],
-["sleep-in",9,9,"上午","睡到自然醒","最後一天睡到自然醒","Sleep in on the last day",35.7120,139.7780,16,"退房後行李寄飯店或車站置物櫃，晚上 20:10 的飛機，白天還能慢慢玩。","拍起床窗景"],
-["shinobazu",9,9,"中午","不忍池最後散步","不忍池邊最後散步","One last walk by the pond",35.7115,139.7720,15,"把沒吃到的上野美食補一輪，池邊曬太陽發呆，替這趟收尾。","拍池邊合照"],
-["last-shopping",9,9,"下午","阿美橫町最後採買","最後採買伴手禮","Last souvenir run in Ameyoko",35.7092,139.7746,16,"藥妝零食最後補齊，注意行李重量，液體記得放托運。","拍戰利品全家福"],
-["skyliner-out",9,9,"傍晚","Skyliner 去成田","搭 Skyliner 去機場","Skyliner back to Narita",35.7135,139.7785,14,"建議 17:30 前搭上車，成田免稅店還能逛一輪。車票先買好指定席。","拍列車窗外夕陽"],
-["nrt-out",9,9,"20:10","成田機場・回家","這趟東京之旅就到這了","This Tokyo trip ends here",35.7720,140.3920,12,"星宇 JX805 20:10 起飛、23:20 抵達桃園。機場先吃碗拉麵再登機。","拍登機門或機翼夜景"]
+["shibuya-sky",4,4,"夕陽","SHIBUYA SKY","在澀谷上空看夕陽","Sunset from Shibuya Sky",35.6585,139.7023,16,"露天展望台票非常搶手，出發前一個月就要上網搶夕陽時段。東京最後一晚的夕陽。","拍展望台夕陽人像"],
+["last-tokyo-night",4,4,"晚上","回上野打包","東京最後一晚，早點打包","Last night in Tokyo, pack early",35.7120,139.7780,16,"回上野吃最後一頓、把行李整理好。明天中午前要到成田集合，今晚別熬夜，滑雪裝備和保暖衣物放隨手可拿的位置。","拍行李打包完成照"],
+["checkout",5,5,"早上","退房出發","退房，往成田機場出發","Check out, head to Narita",35.7115,139.7775,16,"2/17 中午前要在成田機場跟滑雪團集合。建議 10 點前從上野出發，預留找集合點的時間。","拍飯店門口合照"],
+["skyliner-narita",5,5,"上午","Skyliner 往成田","搭 Skyliner 回成田集合","Skyliner back to Narita",35.7135,139.7785,14,"京成上野到成田約 41 分鐘，車票先買好指定席，別搭錯往機場方向的班次。","拍列車窗外風景"],
+["narita-meet",5,5,"中午前","成田機場集合","在成田跟滑雪團會合","Meeting the ski group at Narita",35.7720,140.3920,13,"中午前抵達集合點，先上廁所、買水和簡單午餐，長途共乘前把手機充飽電。","拍集合團體照"],
+["bus-yuzawa",5,5,"下午","共乘往越後湯澤","共乘前往越後湯澤","Riding together to Echigo-Yuzawa",36.3500,139.4000,8,"成田到越後湯澤車程約 3.5–4 小時（依團體安排為準）。路上休息站的雪景會越來越厚。","拍車窗外雪景"],
+["yuzawa-arrive",5,5,"傍晚","抵達越後湯澤","抵達越後湯澤，雪國到了","Arriving in snowy Echigo-Yuzawa",36.9360,138.8100,13,"下車先感受雪國的空氣。確認雪票、租裝備和課程集合時間，今晚早點睡。","拍車站雪景合照"],
+["onsen-street-1",5,5,"晚上","湯澤溫泉街晚餐","溫泉街吃晚餐","Dinner on the onsen street",36.9330,138.8120,15,"車站前的溫泉街有蕎麥麵、越後豬肉和地酒，第一晚先吃飽睡好，明天開滑。","拍溫泉街夜景"],
+["ski-rental",6,6,"上午","雪場報到租裝備","滑雪第一天，先租裝備","Day one: gear up",36.9500,138.8000,13,"依滑雪團安排的雪場為準。雪鞋合腳最重要，護具和安全帽別省，第一次滑建議上教練課。","拍全副裝備照"],
+["gondola",6,6,"上午","纜車上山","搭纜車上山","Gondola ride up the mountain",36.9520,138.7980,13,"纜車越爬雪越白，山頂視野打開的瞬間就是這趟的高光時刻。","拍纜車窗外雪山"],
+["first-run",6,6,"中午","第一次滑行","第一次從雪道滑下來","First run down the slope",36.9480,138.8020,14,"先在初級道練煞車和轉彎，摔倒很正常，爬起來繼續。","拍滑行英姿或摔倒照"],
+["ski-lunch",6,6,"午餐","雪場午餐","雪場午餐補充熱量","Lunch at the ski lodge",36.9490,138.8010,14,"咖哩飯、拉麵配熱飲，在雪地裡吃什麼都好吃。","拍雪場午餐"],
+["onsen-1",6,6,"傍晚","滑雪後泡溫泉","滑完泡溫泉最療癒","Onsen after skiing",36.9340,138.8110,15,"肌肉痠痛靠溫泉救，泡完早點睡，明天繼續。注意溫泉禮儀，先洗淨再入浴。","拍溫泉旅館外觀"],
+["ski-morning",7,7,"上午","晨間雪景","第二天，雪更粉了","Day two, fresher snow",36.9500,138.8000,13,"早起搶第一班纜車，面壓雪道最順。昨天的肌肉痠痛會在滑起來後消失。","拍清晨雪道"],
+["ski-run-2",7,7,"中午","挑戰更長雪道","挑戰更長的雪道","Taking on a longer run",36.9460,138.8040,14,"動作順了就往中級道前進，記得量力而為，累了就休息喝熱可可。","拍雪道全景人像"],
+["snow-photo",7,7,"下午","雪地合照","雪地裡拍合照","Photos in the snow",36.9470,138.8030,14,"找一片乾淨雪地拍合照、做雪天使，這張會是影片裡最可愛的一格。","拍雪地合照"],
+["ponshukan",7,7,"傍晚","ぽんしゅ館清酒博物館","越後湯澤站清酒博物館","Sake museum at Echigo-Yuzawa station",36.9365,138.8105,16,"車站裡的ぽんしゅ館，投幣試飲新潟地酒，伴手禮也好買。未成年和開車者不能喝。","拍清酒牆"],
+["onsen-street-2",7,7,"晚上","湯澤溫泉街散步","溫泉街夜散步","Evening stroll in Yuzawa onsen town",36.9320,138.8130,15,"免費足湯、溫泉饅頭、地酒小店，慢慢逛回飯店。","拍足湯或溫泉饅頭"],
+["ski-last",8,8,"上午","最後滑雪日","最後一天滑好滑滿","Last ski day, make it count",36.9500,138.8000,13,"把想滑的雪道都滑一遍，拍照錄影留念，注意體力，別在最後一天受傷。","拍山頂合照"],
+["summit-view",8,8,"中午","山頂景色","山頂看越後群山","Echigo mountains from the summit",36.9550,138.7950,12,"天氣好時山頂能看見整片越後山脈，這是滑雪團行程的壓軸畫面。","拍山頂全景"],
+["return-gear",8,8,"下午","還裝備","還裝備，雪季收尾","Returning the gear",36.9495,138.8005,14,"清點雪具、雪衣和置物櫃，別把護照手機留在租借處。","拍裝備歸還照"],
+["celebration",8,8,"晚上","慶功晚餐＋溫泉","慶功晚餐配溫泉","Celebration dinner and onsen",36.9335,138.8115,15,"滑雪段最後一晚，吃頓好的、泡最後一次溫泉，明天要長途回成田。","拍慶功晚餐"],
+["yuzawa-souvenir",9,9,"上午","越後湯澤站伴手禮","車站買最後伴手禮","Last souvenirs at Yuzawa station",36.9360,138.8100,15,"笹団子、米果、地酒在車站一次買齊，注意行李重量和液體托運規定。","拍伴手禮戰利品"],
+["to-narita",9,9,"中午","前往成田機場","前往成田機場","Heading back to Narita",36.3500,139.4000,8,"依滑雪團安排回成田，車程長，預留 4 小時以上，目標傍晚前抵達機場。","拍回程車窗風景"],
+["nrt-out",9,9,"20:10","成田機場・回家","這趟東京滑雪之旅就到這了","This Tokyo ski trip ends here",35.7720,140.3920,12,"星宇 JX805 20:10 起飛、23:20 抵達桃園。機場先吃碗拉麵再登機。","拍登機門或機翼夜景"]
 ];
-const ROUTE=[[35.772,140.392],[35.713,139.778],[35.715,139.797],[35.711,139.811],[35.713,139.778],[35.728,139.766],[35.713,139.778],[35.676,139.699],[35.659,139.701],[35.665,139.771],[35.672,139.765],[35.681,139.767],[35.713,139.778],[35.698,139.773],[35.662,139.668],[35.690,139.692],[35.649,139.790],[35.628,139.776],[35.713,139.778],[35.772,140.392]];
-const CITIES=[["上野",35.713,139.778,30,-8],["淺草",35.715,139.797,34,4],["秋葉原",35.698,139.773,38,8],["銀座",35.672,139.765,30,10],["原宿",35.671,139.703,-36,-6],["澀谷",35.659,139.701,-34,8],["新宿",35.690,139.692,-36,-4],["台場",35.628,139.776,34,6]];
+const ROUTE=[[35.772,140.392],[35.713,139.778],[35.715,139.797],[35.711,139.811],[35.713,139.778],[35.728,139.766],[35.698,139.773],[35.676,139.699],[35.659,139.701],[35.713,139.778],[35.772,140.392],[36.936,138.810],[36.950,138.800],[36.936,138.810],[35.772,140.392]];
+const CITIES=[["成田機場",35.772,140.392,44,6],["上野",35.713,139.778,-34,-6],["東京",35.681,139.767,-32,12],["越後湯澤",36.936,138.810,42,-4]];
 const scenes=S.map(a=>({id:a[0],day:a[1],ch:a[2],time:a[3],title:a[4],sub:a[5],en:a[6],lat:a[7],lng:a[8],zoom:a[9],tip:a[10],shot:a[11]}));
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* ---------- state ---------- */
-let state={done:{},caps:{},title:"東京 9 天 8 夜",name:""};
+let state={done:{},caps:{},title:"東京＋越後湯澤滑雪",name:""};
 try{Object.assign(state,JSON.parse(localStorage.getItem("tokyo-trip-film")||"{}"))}catch(e){}
 const saveState=()=>{try{localStorage.setItem("tokyo-trip-film",JSON.stringify(state))}catch(e){}};
 /* share-hash import: #p=<base36 bitmask> merges completed stops */
@@ -319,7 +322,7 @@ const map=L.map("map",{zoomControl:false,attributionControl:true,scrollWheelZoom
 L.control.zoom({position:"bottomright"}).addTo(map);
 L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
   {maxZoom:17,attribution:"Esri, Maxar, Earthstar Geographics"}).addTo(map);
-map.setView([35.685,139.755],11);
+map.setView([36.30,139.45],8);
 const routeLine=L.polyline(ROUTE,{color:"#fff",weight:3,dashArray:"2 9",lineCap:"round",opacity:.95}).addTo(map);
 const cityLayer=L.layerGroup().addTo(map);
 CITIES.forEach(([n,la,ln,dx,dy])=>L.marker([la,ln],{interactive:false,icon:L.divIcon({className:"",html:'<div class="cityLabel" style="padding:2px 8px;white-space:nowrap;transform:translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px))">'+n+"</div>",iconSize:[0,0]})}).addTo(cityLayer));
@@ -381,18 +384,18 @@ function showIntro(fly=true){
   cur=-1;stopPlayTimer();
   $("heroTitle").style.opacity=1;$("distCard").style.opacity=1;
   $("photoCard").classList.add("hide");
-  $("subZh").textContent="2月13日出發，住上野，慢慢玩東京";
-  $("subEn").textContent="Tokyo from Ueno, Feb 13 to 21";
+  $("subZh").textContent="東京4天，接著去越後湯澤滑雪";
+  $("subEn").textContent="Tokyo, then skiing in Echigo-Yuzawa";
   $("sceneTag").innerHTML="<b>引言</b>・全程 "+scenes.length+" 站";
-  $("infoDay").textContent="引言";$("infoTime").textContent="9 天 8 夜・2/13–2/21";
-  $("infoTitle").textContent="東京 9 天 8 夜路線指南";
-  $("infoTip").textContent="住上野 KOKO Hotel 當基地：淺草晴空塔 → 上野下町 → 原宿澀谷 → 築地銀座 → 鎌倉或富士山二選一 → 秋葉原新宿 → 豐洲台場。每一站的照片都挖空了，走到哪、拍到哪、填到哪，最後一鍵變成你的旅程影片。按「下一站」或點下方任一站開始。";
-  $("infoShot").textContent="成田→上野 Skyliner 41分｜上野→淺草 地鐵5分｜上野→澀谷 JR約30分｜上野→鎌倉 約1小時";
+  $("infoDay").textContent="引言";$("infoTime").textContent="9 天 8 夜・東京 2/13–16＋湯澤 2/17–21";
+  $("infoTitle").textContent="東京＋越後湯澤滑雪路線";
+  $("infoTip").textContent="2/13–2/16 住上野 KOKO Hotel 玩東京：淺草晴空塔 → 上野下町＋秋葉原 → 原宿澀谷。2/17 中午前到成田機場跟滑雪團會合，共乘前往越後湯澤，滑雪到 2/20，2/21 回成田搭 JX805 回家。每一站的照片都挖空了，走到哪、拍到哪、填到哪。";
+  $("infoShot").textContent="成田→上野 Skyliner 41分｜上野→淺草 地鐵5分｜成田→越後湯澤 共乘約3.5–4小時｜越後湯澤→成田 預留4小時以上";
   $("capRow").style.display="none";
   $("uploadBtn").textContent="▶ 從第一站開始";$("doneBtn").style.display="none";$("navBtn").style.display="none";
   setChapters(0);
   if(curPin){map.removeLayer(curPin);curPin=null}
-  if(fly)map.flyTo([35.685,139.755],11,{duration:1.6});
+  if(fly)map.flyTo([36.30,139.45],8,{duration:1.6});
   renderList();
 }
 function selectScene(i,scroll){
@@ -500,8 +503,8 @@ $("shareBtn").onclick=async()=>{
   let code="";let n=bits;if(n===0n)code="0";
   while(n>0n){code=(n%36n).toString(36)+code;n/=36n}
   const url=location.origin+location.pathname+"#p="+code;
-  const text="我的東京 9 天 8 夜進度："+doneCount()+" / "+scenes.length+" 站完成 🌸 照著地圖走、沿途填照片、最後變成旅程影片：";
-  try{if(navigator.share)await navigator.share({title:"東京 9 天 8 夜",text,url});
+  const text="我的東京＋越後湯澤滑雪進度："+doneCount()+" / "+scenes.length+" 站完成 🎿 照著地圖走、沿途填照片、最後變成旅程影片：";
+  try{if(navigator.share)await navigator.share({title:"東京＋越後湯澤滑雪",text,url});
     else{await navigator.clipboard.writeText(text+" "+url);toast("進度連結已複製，貼給旅伴吧")}}
   catch(e){}
 };
@@ -512,7 +515,7 @@ document.querySelectorAll(".seg").forEach(seg=>{
   seg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
     seg.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
     segVal[seg.id]=b.dataset.v})});
-$("filmTitle").value=state.title||"東京 9 天 8 夜";
+$("filmTitle").value=state.title||"東京＋越後湯澤滑雪";
 $("filmName").value=state.name||"";
 $("makeBtn").onclick=()=>{$("exportModal").classList.add("open");
   $("exportMsg").textContent="已放入 "+photoCount()+" 張照片、完成 "+doneCount()+" / "+scenes.length+" 站。"
@@ -644,7 +647,7 @@ function wrapText(ctx,text,x,y,maxW,lh){
 function drawIntroFrame(ctx,seg,t,now,title){
   const scale=1.14-0.12*t;
   ctx.drawImage(seg.bg,FW/2-FW*scale/2,FH/2-FH*scale/2,FW*scale,FH*scale);
-  const z=11,c=worldPx(35.685,139.755,z);
+  const z=8,c=worldPx(36.30,139.45,z);
   const proj=(la,ln)=>{const p=worldPx(la,ln,z);
     return[FW/2+(p.x-c.x)*scale,FH/2+(p.y-c.y)*scale]};
   ctx.strokeStyle="rgba(255,255,255,.95)";ctx.lineWidth=3.4;
@@ -660,25 +663,25 @@ function drawIntroFrame(ctx,seg,t,now,title){
     rr(ctx,x-w/2-6,y-16,w+12,28,7);ctx.fill();
     ctx.fillStyle="#fff";ctx.fillText(n,x,y+5)});
   ctx.shadowColor="rgba(0,0,0,.8)";ctx.shadowBlur=20;
-  ctx.fillStyle="#ffb7c9";ctx.font="900 104px 'Noto Serif TC',serif";
-  ctx.fillText("東京",FW/2,196);
+  ctx.fillStyle="#ffb7c9";ctx.font="900 76px 'Noto Serif TC',serif";
+  ctx.fillText("東京滑雪",FW/2,196);
   ctx.fillStyle="#fff";ctx.font="700 30px 'Noto Sans TC',sans-serif";
-  ctx.fillText(title==="東京 9 天 8 夜"?"9天8夜路線指南":title,FW/2,252,FW-60);
+  ctx.fillText(title==="東京＋越後湯澤滑雪"?"東京4天＋越後湯澤":title,FW/2,252,FW-60);
   ctx.font="400 16px sans-serif";ctx.fillStyle="#cfe3ef";
-  ctx.fillText("T O K Y O   9 - D A Y   R O U T E",FW/2,284);
+  ctx.fillText("T O K Y O  +  E C H I G O - Y U Z A W A",FW/2,284);
   ctx.shadowBlur=0;
   ctx.font="400 19px 'Noto Sans TC',sans-serif";ctx.fillStyle="#fff";
   ctx.fillStyle="rgba(8,18,30,.72)";rr(ctx,52,FH-252,FW-104,118,14);ctx.fill();
   ctx.fillStyle="#fff";ctx.textAlign="left";
   const lines=[["成田機場 → 上野","Skyliner 41分"],["上野 → 淺草","地鐵 5分"],
-    ["上野 → 澀谷","JR 約30分"],["上野 → 鎌倉","約1小時"]];
+    ["成田 → 越後湯澤","共乘約3.5–4小時"],["越後湯澤 → 成田","預留4小時以上"]];
   lines.forEach(([a,b],i)=>{
     ctx.font="400 18px 'Noto Sans TC',sans-serif";ctx.fillText(a,84,FH-214+i*28);
     ctx.font="900 18px 'Noto Sans TC',sans-serif";ctx.fillStyle="#ffd34d";
     ctx.textAlign="right";ctx.fillText(b,FW-84,FH-214+i*28);
     ctx.textAlign="left";ctx.fillStyle="#fff"});
   drawChapters(ctx,0);
-  drawSubtitle(ctx,"2月13日出發，住上野，慢慢玩東京","Tokyo from Ueno, Feb 13 to 21");
+  drawSubtitle(ctx,"東京4天，接著去越後湯澤滑雪","Tokyo, then skiing in Echigo-Yuzawa");
   drawSnow(ctx,now);
 }
 function drawOutroFrame(ctx,seg,t,now,title,name){
@@ -689,7 +692,7 @@ function drawOutroFrame(ctx,seg,t,now,title,name){
   ctx.fillStyle="#fff";ctx.font="900 54px 'Noto Serif TC',serif";
   wrapText(ctx,title,FW/2,FH*0.40,FW-80,68);
   ctx.font="700 26px 'Noto Sans TC',sans-serif";ctx.fillStyle="#ffb7c9";
-  ctx.fillText("這趟東京之旅就到這了",FW/2,FH*0.40+96);
+  ctx.fillText("這趟東京滑雪之旅就到這了",FW/2,FH*0.40+96);
   if(name){ctx.font="400 21px 'Noto Sans TC',sans-serif";ctx.fillStyle="#fff";
     ctx.fillText(name,FW/2,FH*0.40+150,FW-70)}
   ctx.shadowBlur=0;
@@ -699,7 +702,7 @@ function drawOutroFrame(ctx,seg,t,now,title,name){
 $("exportStart").onclick=async()=>{
   if(exporting)return;
   const scope=segVal.scopeSeg,per=parseFloat(segVal.durSeg),music=segVal.musicSeg==="1";
-  const title=$("filmTitle").value.trim()||"東京 9 天 8 夜";
+  const title=$("filmTitle").value.trim()||"東京＋越後湯澤滑雪";
   const name=$("filmName").value.trim();
   state.title=title;state.name=name;saveState();
   const chosen=scenes.filter(s=>scope==="all"||photos[s.id]);
@@ -711,9 +714,9 @@ $("exportStart").onclick=async()=>{
   $("resultVideo").style.display="none";$("exportCanvas").style.display="block";
   $("exportProg").style.display="block";
   const ctx=$("exportCanvas").getContext("2d");
-  const segs=[{kind:"intro",dur:3.2,lat:35.685,lng:139.755,zoom:11},
+  const segs=[{kind:"intro",dur:3.2,lat:36.30,lng:139.45,zoom:8},
     ...chosen.map(s=>({kind:"scene",dur:per,scene:s,lat:s.lat,lng:s.lng,zoom:s.zoom})),
-    {kind:"outro",dur:3,lat:35.685,lng:139.755,zoom:11}];
+    {kind:"outro",dur:3,lat:36.30,lng:139.45,zoom:8}];
   const total=segs.reduce((a,s)=>a+s.dur,0);
   $("exportMsg").textContent="準備地圖畫面中…共 "+chosen.length+" 站，影片約 "+Math.round(total)+" 秒。製作時請保持這個畫面開啟。";
   async function prep(seg){
@@ -812,7 +815,7 @@ $("exportShare").onclick=async()=>{
   const file=new File([resultBlob],"tokyo-trip."+resultExt,{type:resultBlob.type});
   try{
     if(navigator.canShare&&navigator.canShare({files:[file]}))
-      await navigator.share({files:[file],title:state.title||"東京 9 天 8 夜"});
+      await navigator.share({files:[file],title:state.title||"東京＋越後湯澤滑雪"});
     else{
       const a=document.createElement("a");
       a.href=URL.createObjectURL(resultBlob);a.download=file.name;a.click();
